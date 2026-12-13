@@ -223,7 +223,7 @@ footer p{margin:0 0 6px;opacity:.85}
 <footer id="sheet" role="dialog" aria-label="O appke"><div class="in">
   <div class="sh"><h2>O appke</h2><button id="infox" aria-label="Zavrieť">×</button></div>
   <div id="stats"></div>
-  <p style="font-size:13px;color:var(--mut)">Verzia appky: <b id="ver">15</b>. Ak sa appka správa divne alebo nevidíš novú verziu: <button id="hard" style="min-height:36px;border:1.5px solid var(--line);background:none;border-radius:18px;padding:0 12px;cursor:pointer;color:var(--ink)">Načítať appku nanovo</button></p>
+  <p style="font-size:13px;color:var(--mut)">Verzia appky: <b id="ver">16</b>. Ak sa appka správa divne alebo nevidíš novú verziu: <button id="hard" style="min-height:36px;border:1.5px solid var(--line);background:none;border-radius:18px;padding:0 12px;cursor:pointer;color:var(--ink)">Načítať appku nanovo</button></p>
   <div><p><b>Ako to funguje.</b> Appka si raz za týždeň (pri otvorení, ak je pripojená na internet) stiahne aktuálnu sieť všetkých nízkonákladových liniek, nielen tých z Bratislavy, a uloží si ju, takže funguje aj offline. Tlačidlom ↻ vedľa názvu appky to spravíš hneď. Linky z Bratislavy, ktoré pribudli za posledných 60 dní, majú značku <span class="new">NOVÉ</span>.</p>
   <p><b>Pozor:</b> zoznam obsahuje aj sezónne linky a zmeny sa do neho dostávajú s oneskorením. Pred kúpou si linku a časy overte u dopravcu.</p></div>
   <div><p><b>Zdroj dát:</b> <a href="https://github.com/Jonty/airline-route-data">airline-route-data</a> (týždenne aktualizované dáta z flightsfrom.com). Mapové podklady: Natural Earth / world-atlas.</p>
@@ -283,9 +283,9 @@ footer h2{font-size:24px}
 /* bez hornej lišty: iPadOS ju v appke z plochy rozmazáva, preto je názov a tlačidlá v paneli */
 header{display:none}
 /* keď appka kreslí pod stavový riadok (sat>0), iPadOS rozmaže pás asi 4× vyšší než stavový riadok – ovládanie dáme pod neho */
-:root{--blur:calc(var(--sat) * 3.8)}
+:root{--blur:calc(var(--sat) * 2.4)}
 /* appka z plochy: iPadOS rozmazáva horných ~70 bodov aj vtedy, keď hlási nulový safe-area – preto pevný odstup */
-@media (display-mode: standalone){:root{--blur:max(calc(var(--sat) * 3.8), 66px)}}
+@media (display-mode: standalone){:root{--blur:max(calc(var(--sat) * 2.4), 50px)}}
 aside{padding-top:calc(10px + var(--blur))}
 #mbar,#zoom{top:calc(12px + var(--blur))}
 #brand{display:flex;align-items:center;gap:8px}
@@ -706,7 +706,7 @@ function status(){
   if(!DATA)return;
   const lc=LS.get('lastCheck',0);
   const nE=d3.sum(Object.values(DATA.e),l=>l.length),nA=Object.keys(DATA.e).length;
-  stx.textContent=`v15 · Dáta z ${fdate(DATA.at)} · ${nE.toLocaleString('sk-SK')} liniek`;
+  stx.textContent=`v16 · Dáta z ${fdate(DATA.at)} · ${nE.toLocaleString('sk-SK')} liniek`;
   stx.title=`${nA.toLocaleString('sk-SK')} letísk, ${nE.toLocaleString('sk-SK')} liniek`+(lc?` · naposledy skontrolované ${new Date(lc).toLocaleString('sk-SK')}`:'');
 }
 function showChanges(){

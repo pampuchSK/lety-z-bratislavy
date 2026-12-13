@@ -11,4 +11,4 @@ Otvor adresu stránky v Safari, ťukni na Zdieľať a potom na „Pridať na plo
 
 Mapové podklady: Natural Earth / world-atlas. Knižnica: d3.js.
 
-Verzia: 15
+Verzia: 16
