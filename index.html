@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lety z Bratislavy</title>
-<meta name="description" content="Mapa priamych liniek Ryanair a Wizz Air z Bratislavy a letov ďalej s nízkonákladovými dopravcami.">
+<meta name="description" content="Mapa priamych liniek Ryanair a Wizz Air z Bratislavy, letov ďalej s nízkonákladovými dopravcami a vyhľadávač spojení s prestupom.">
 <meta name="theme-color" content="#13242e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#1a2d36);--edge:light-dark(#9fc6d3,#2b4552);--ring:light-dark(#a8551b,#d38a52);--ink:light-dark(#13242e,#e4edf1);--mut:light-dark(#4d6470,#9db3bd);--pan:light-dark(#ffffff,#10232c);--line:light-dark(#d5e3e8,#24404c);--wz:light-dark(#c6007e,#ff5bb0);--ry:light-dark(#073590,#6f9bff);--ej:light-dark(#e85d00,#ff8a3d);--ot:light-dark(#0b7f73,#3cc9b8);--mx:light-dark(#5a4a7a,#c3b2e6);--hl:#f1c933;--hd:#13242e;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#1a2d36);--edge:light-dark(#9fc6d3,#2b4552);--ring:light-dark(#a8551b,#d38a52);--ink:light-dark(#13242e,#e4edf1);--mut:light-dark(#4d6470,#9db3bd);--pan:light-dark(#ffffff,#10232c);--line:light-dark(#d5e3e8,#24404c);--soft:light-dark(#eef7fa,#173039);--wz:light-dark(#c6007e,#ff5bb0);--ry:light-dark(#073590,#6f9bff);--ej:light-dark(#e85d00,#ff8a3d);--ot:light-dark(#0b7f73,#3cc9b8);--mx:light-dark(#5a4a7a,#c3b2e6);--hl:#f1c933;--hd:#13242e;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 Overpass,-apple-system,system-ui,sans-serif;overflow-x:clip}
@@ -54,7 +54,9 @@ header h1{font-size:clamp(26px,3.4vw,40px)}
 <div id="toast" hidden></div>
 
 <style>
-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;max-width:1600px;margin:auto;background:var(--pan)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;max-width:1600px;margin:auto;background:var(--pan)}
+main.nopanel{grid-template-columns:minmax(0,1fr);max-width:none}
+main.nopanel aside{display:none}
 #box{position:relative;height:calc(100dvh - 76px - var(--sat));min-height:480px;background:var(--sea);overflow:hidden}
 #map{display:block;width:100%;height:100%;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .land{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
@@ -63,9 +65,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;max-width:1600px;mar
 .rt{fill:none;stroke-width:1.6;opacity:.6;vector-effect:non-scaling-stroke}
 .rt.W{stroke:var(--wz)}.rt.R{stroke:var(--ry)}.rt.O{stroke:var(--ot)}
 .dim .rt{opacity:.07}.dim .rt.on{opacity:1;stroke-width:3.2}
+.rmode .rt{display:none}
 .o2{fill:none;stroke-width:1.2;opacity:.7;vector-effect:non-scaling-stroke}
-.o2.R{stroke:var(--ry)}.o2.W{stroke:var(--wz)}.o2.E{stroke:var(--ej)}.o2.O{stroke:var(--ot)}.o2.M{stroke:var(--mx)}
+.o2.R,.lg.R{stroke:var(--ry)}.o2.W,.lg.W{stroke:var(--wz)}.o2.E,.lg.E{stroke:var(--ej)}.o2.O,.lg.O{stroke:var(--ot)}.o2.M,.lg.M{stroke:var(--mx)}
 .o2.hot{stroke-width:3.4;opacity:1}
+.lg{fill:none;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lg.G{stroke:var(--ink);stroke-dasharray:3 6;stroke-width:3}
 .mk{cursor:pointer}.mk circle.o{fill:none;stroke:var(--land);stroke-width:2}.mk circle.t{fill:transparent}
 .mk .W{fill:var(--wz)}.mk .R{fill:var(--ry)}.mk .O{fill:var(--ot)}
 .mk.on circle.o{stroke:var(--hl);stroke-width:3}
@@ -73,29 +78,37 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;max-width:1600px;mar
 .om{cursor:pointer;stroke:var(--land);stroke-width:1.5}
 .om.R{fill:var(--ry)}.om.W{fill:var(--wz)}.om.E{fill:var(--ej)}.om.O{fill:var(--ot)}.om.M{fill:var(--mx)}
 .om.hot{stroke:var(--hl);stroke-width:3}
+.rp{fill:var(--pan);stroke:var(--ink);stroke-width:3}.rp.end{fill:var(--hl)}
 .lb{font-size:12.5px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3.5;stroke-linejoin:round;pointer-events:none}
 .lb.on{font-weight:800;font-size:14px}.lb.sm{font-size:11.5px;font-weight:400}
 .home rect{fill:var(--hd);stroke:var(--hl);stroke-width:2}
 #zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
-#zoom button{width:44px;height:44px;border:1px solid var(--line);background:var(--pan);border-radius:8px;font-size:22px;font-weight:800;cursor:pointer}
-#load{position:absolute;left:16px;top:14px;font-size:14px;color:var(--mut)}
+#zoom button,#ptg{width:44px;height:44px;border:1px solid var(--line);background:var(--pan);border-radius:8px;font-size:22px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
+#ptg{position:absolute;left:12px;top:12px;width:auto;padding:0 12px;font-size:15px;font-weight:600;gap:6px;grid-auto-flow:column}
+#ptg svg{width:18px;height:18px}
+#load{position:absolute;left:16px;top:64px;font-size:14px;color:var(--mut)}
 #lg{position:absolute;right:12px;bottom:12px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;display:grid;gap:2px}
 #lg[hidden]{display:none}
 #lg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#box{height:62dvh;min-height:380px}#lg{display:none}}
+main.nopanel #box{height:calc(100dvh - 76px - var(--sat))}
 </style>
-<main>
+<main id="main">
 <div id="box">
-  <svg id="map" role="img" aria-label="Mapa liniek z Bratislavy"></svg>
+  <svg id="map" role="img" aria-label="Mapa liniek"></svg>
   <div id="load">Načítavam mapu…</div>
+  <button id="ptg" aria-label="Skryť panel" aria-pressed="false"></button>
   <div id="zoom"><button id="zi" aria-label="Priblížiť">+</button><button id="zo" aria-label="Oddialiť">−</button><button id="zr" aria-label="Celý výrez" style="font-size:15px">⤢</button></div>
   <div id="lg" hidden><span><i style="background:var(--ry)"></i>Ryanair</span><span><i style="background:var(--wz)"></i>Wizz Air</span><span><i style="background:var(--ej)"></i>easyJet</span><span><i style="background:var(--ot)"></i>iné nízkonákladové</span><span><i style="background:var(--mx)"></i>viac dopravcov</span></div>
 </div>
 
 <style>
-aside{padding:16px calc(16px + var(--sar)) calc(10px + var(--sab)) 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;height:calc(100dvh - 76px - var(--sat));min-height:480px}
-#pv1,#pv2{display:flex;flex-direction:column;flex:1;min-height:0}
-#pv1[hidden],#pv2[hidden],#ofrom[hidden],#chg[hidden]{display:none}
+aside{padding:14px calc(16px + var(--sar)) calc(10px + var(--sab)) 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;height:calc(100dvh - 76px - var(--sat));min-height:480px}
+#tabs{display:flex;gap:4px;background:var(--soft);border-radius:10px;padding:4px;margin-bottom:14px}
+#tabs button{flex:1;min-height:40px;border:0;border-radius:7px;background:none;font-weight:600;cursor:pointer}
+#tabs button[aria-selected=true]{background:var(--pan);box-shadow:0 1px 3px #0002;font-weight:800}
+#pv1,#pv2,#pv3{display:flex;flex-direction:column;flex:1;min-height:0}
+#pv1[hidden],#pv2[hidden],#pv3[hidden],#ofrom[hidden],#chg[hidden],.sug[hidden]{display:none}
 aside h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px}
 .grp{margin-bottom:12px}
 .tg{display:flex;gap:6px;flex-wrap:wrap}
@@ -106,20 +119,20 @@ aside h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px}
 .tg button[data-c=E][aria-pressed=true]{background:var(--ej);border-color:var(--ej);color:#fff}
 .tg button[data-c=O][aria-pressed=true]{background:var(--ot);border-color:var(--ot);color:#fff}
 .row2{display:flex;gap:8px}
-input[type=search]{flex:1;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--pan);-webkit-appearance:none}
+input[type=search],input[type=text]{flex:1;width:100%;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--pan);-webkit-appearance:none}
 select{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:8px;background:var(--pan);padding:0 8px}
 ul.ls{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
 ul.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}
-ul.ls li:hover,ul.ls li.on{background:light-dark(#eef7fa,#173039)}
+ul.ls li:hover,ul.ls li.on{background:var(--soft)}
 ul.ls .c{color:var(--mut);font-size:13px}
 ul.ls .k{text-align:right;font-size:13px;color:var(--mut)}
-ul.ls .ch{display:flex;gap:4px;justify-content:end;flex-wrap:wrap}
+.ch{display:flex;gap:4px;justify-content:end;flex-wrap:wrap}
 .bts{font-size:11px;font-weight:800;border:1.5px solid var(--ink);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px}
 .emp{color:var(--mut);padding:14px 4px}
 .back{align-self:start;min-height:44px;border:0;background:none;font-weight:600;cursor:pointer;padding:0;margin-bottom:4px;color:var(--mut)}
 #oh{font-size:30px}
 #os{color:var(--mut);font-size:14px;margin:4px 0 12px}
-#pv2{overflow-y:auto;margin-right:-10px;padding-right:10px;-webkit-overflow-scrolling:touch}#olist{flex:none;overflow:visible}
+#pv2,#pv3{overflow-y:auto;margin-right:-10px;padding-right:10px;-webkit-overflow-scrolling:touch}#olist{flex:none;overflow:visible}
 #obts{margin:0 0 12px}
 .fl{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:start}
 .fl:last-child{border-bottom:1px solid var(--line)}
@@ -127,9 +140,34 @@ ul.ls .ch{display:flex;gap:4px;justify-content:end;flex-wrap:wrap}
 .fl .lk{grid-column:2;display:flex;gap:14px;font-size:14px;flex-wrap:wrap}
 #chg{background:light-dark(#fff6d6,#2e2a14);border-radius:8px;padding:8px 10px;font-size:13.5px;margin-bottom:12px}
 .note{font-size:12.5px;color:var(--mut);margin:8px 0 0}
-@media(max-width:900px){aside{height:auto;min-height:0;border-left:0}ul.ls{max-height:none}#pv2{overflow:visible}}
+@media(max-width:900px){aside{height:auto;min-height:0;border-left:0}ul.ls{max-height:none}#pv2,#pv3{overflow:visible}}
+</style>
+<style>
+.fld{position:relative;margin-bottom:8px}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:3px}
+.sug{position:absolute;z-index:5;left:0;right:0;top:100%;margin:2px 0 0;padding:0;list-style:none;background:var(--pan);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0003;max-height:300px;overflow-y:auto}
+.sug li{padding:9px 10px;cursor:pointer;border-bottom:1px solid var(--line)}
+.sug li:last-child{border:0}.sug li:hover,.sug li.on{background:var(--soft)}
+.sug small{color:var(--mut)}
+.swap{position:absolute;right:6px;top:-6px;min-height:36px;min-width:44px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}
+.opts label{font-size:13px;font-weight:600;color:var(--mut)}
+.opts select{width:100%}
+#go{min-height:48px;border:0;border-radius:8px;background:var(--hd);color:#fff;font-weight:800;font-size:17px;cursor:pointer;margin:2px 0 12px}
+:root[data-theme=dark] #go,#go{outline-color:var(--hl)}
+#rsum{font-size:14px;color:var(--mut);margin:0 0 8px}
+.it{border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;cursor:pointer}
+.it.on{border-color:var(--ink)}
+.it h4{margin:0;font-size:17px;font-weight:800;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.it h4 span{font-weight:600;color:var(--mut);font-size:14px}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px;margin-top:7px}
+.leg small{color:var(--mut);font-size:13px;grid-column:1/-1}
+.leg a{font-size:13px}
+.lay{font-size:13px;color:var(--mut);padding:2px 0 0 10px;border-left:3px dotted var(--line);margin:4px 0 0 4px}
+.warn{background:light-dark(#fff6d6,#2e2a14);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:6px}
 </style>
 <aside>
+ <div id="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">Destinácie</button><button role="tab" id="t2" aria-selected="false">Hľadať spojenie</button></div>
  <div id="pv1">
   <div id="chg" hidden></div>
   <div class="grp"><h3>Dopravca z Bratislavy</h3><div class="tg" id="bcar"><button data-c="W" aria-pressed="true">Wizz Air</button><button data-c="R" aria-pressed="true">Ryanair</button><button data-c="O" aria-pressed="false">Iné</button></div></div>
@@ -149,6 +187,19 @@ ul.ls .ch{display:flex;gap:4px;justify-content:end;flex-wrap:wrap}
   <div id="oempty" class="emp" hidden>Žiadna linka nezodpovedá filtru.</div>
   <p class="note">„Iné“ sú Jet2, Eurowings, Vueling, Volotea, Transavia, Norwegian, Pegasus, AJet, Air Arabia, flydubai, flynas, FLYONE, Air Cairo a ďalšie nízkonákladové spoločnosti. Zoznam obsahuje aj sezónne linky. Značka <span class="bts">BTS</span> znamená, že tam sa dá letieť aj priamo z Bratislavy.</p>
  </div>
+ <div id="pv3" hidden>
+  <div class="fld"><label for="ra">Odkiaľ</label><input id="ra" type="text" autocomplete="off" placeholder="Mesto alebo kód letiska" value="Bratislava"><ul class="sug" id="sa" hidden></ul></div>
+  <div class="fld"><label for="rb">Kam</label><button class="swap" id="swap" aria-label="Vymeniť odkiaľ a kam">⇅</button><input id="rb" type="text" autocomplete="off" placeholder="Napr. Lisabon, Tenerife, OPO…"><ul class="sug" id="sb" hidden></ul></div>
+  <div class="opts">
+   <div><label for="rad">Letiská v okolí</label><select id="rad"><option value="0">Len zvolené mesto</option><option value="100" selected>Do 100 km</option><option value="200">Do 200 km</option></select></div>
+   <div><label for="stops">Prestupy</label><select id="stops"><option value="1">Najviac 1</option><option value="2" selected>Najviac 2</option></select></div>
+  </div>
+  <div class="grp"><h3>Dopravcovia</h3><div class="tg" id="rcar"><button data-c="R" aria-pressed="true">Ryanair</button><button data-c="W" aria-pressed="true">Wizz</button><button data-c="E" aria-pressed="true">easyJet</button><button data-c="O" aria-pressed="true">Iné</button></div></div>
+  <button id="go">Nájsť spojenie</button>
+  <p id="rsum"></p>
+  <div id="rres"></div>
+  <p class="note">Appka pozná siete liniek, nie letové poriadky ani ceny. Spojenia preto zoraďuje podľa celkového času letu, počtu prestupov a zachádzky. Na každý prestup počíta s rezervou 3 hodiny. Konkrétne časy a ceny si over cez odkazy. Pri nízkonákladových letoch ide takmer vždy o samostatné letenky: ak prvý let mešká, na druhý nemáš nárok. Pri prestupe si nechaj aspoň 3 hodiny, s batožinou viac, alebo prenocuj.</p>
+ </div>
 </aside>
 </main>
 
@@ -158,8 +209,8 @@ footer .in{max-width:1600px;margin:auto;display:grid;grid-template-columns:repea
 footer p{margin:0 0 6px;opacity:.85}
 </style>
 <footer><div class="in">
-  <div><p><b>Ako to funguje.</b> Appka si raz za týždeň (pri otvorení, ak je pripojená na internet) stiahne aktuálny zoznam liniek a uloží si ho, takže funguje aj offline. Tlačidlom Aktualizovať to spravíš hneď. Linky, ktoré pribudli za posledných 60 dní, majú značku <span class="new">NOVÉ</span>.</p>
-  <p><b>Pozor:</b> zoznam obsahuje aj sezónne linky a zmeny sa do neho dostávajú s oneskorením. Pri prestupe medzi dvoma nízkonákladovými letmi ide o samostatné letenky – ak prvý let mešká, druhý nepočká. Pred kúpou si linku overte u dopravcu.</p></div>
+  <div><p><b>Ako to funguje.</b> Appka si raz za týždeň (pri otvorení, ak je pripojená na internet) stiahne aktuálnu sieť nízkonákladových liniek a uloží si ju, takže funguje aj offline. Tlačidlom Aktualizovať to spravíš hneď. Linky z Bratislavy, ktoré pribudli za posledných 60 dní, majú značku <span class="new">NOVÉ</span>.</p>
+  <p><b>Pozor:</b> zoznam obsahuje aj sezónne linky a zmeny sa do neho dostávajú s oneskorením. Pred kúpou si linku a časy overte u dopravcu.</p></div>
   <div><p><b>Zdroj dát:</b> <a href="https://github.com/Jonty/airline-route-data">airline-route-data</a> (týždenne aktualizované dáta z flightsfrom.com). Mapové podklady: Natural Earth / world-atlas.</p>
   <p>Mapa je centrovaná na Bratislavu a vzdialenosti od nej sú skutočné – prerušované kruhy sú po 1 000 km. Časy letu sú orientačné.</p></div>
 </div></footer>
@@ -167,11 +218,11 @@ footer p{margin:0 0 6px;opacity:.85}
 <script src="d3.min.js"></script>
 <script>
 {
-const WEEK=7*864e5,RETRY=12*36e5,NEWDAYS=60;
-const SK={AGA:'Agadir',AHO:'Alghero',ALC:'Alicante',ATH:'Atény',GYD:'Baku',BCN:'Barcelona',BRI:'Bari',BSL:'Bazilej',BER:'Berlín',CRL:'Brusel',BOJ:'Burgas',DLM:'Dalaman',DTM:'Dortmund',DUB:'Dublin',EDI:'Edinburgh',EIN:'Eindhoven',GDN:'Gdansk',HRG:'Hurghada',CHQ:'Chania (Kréta)',EVN:'Jerevan',RMO:'Kišiňov',CFU:'Korfu',KSC:'Košice',KUT:'Kutaisi',SUF:'Lamezia Terme',ACE:'Lanzarote',LCA:'Larnaka',LBA:'Leeds/Bradford',STN:'Londýn',LTN:'Londýn',LGW:'Londýn',AGP:'Málaga',MLA:'Malta',MAN:'Manchester',MXP:'Miláno',BGY:'Miláno',NAP:'Neapol',NCE:'Nice',OHD:'Ochrid',OSL:'Oslo',PFO:'Pafos',PMO:'Palermo',PMI:'Palma de Mallorca',PSA:'Pisa',TGD:'Podgorica',PRN:'Priština',CIA:'Rím',FCO:'Rím',SJJ:'Sarajevo',JSI:'Skiathos',SKP:'Skopje',SKG:'Solún',TLV:'Tel Aviv',TIA:'Tirana',TPS:'Trapani',TRN:'Turín',TZL:'Tuzla',VAR:'Varna',WMI:'Varšava',WAW:'Varšava',ZAD:'Zadar',AYT:'Antalya',SAW:'Istanbul',IST:'Istanbul',JMK:'Mykonos',PDV:'Plovdiv',VIE:'Viedeň',PRG:'Praha',BUD:'Budapešť',HER:'Heraklion',RHO:'Rodos',ZTH:'Zakynthos',LIS:'Lisabon',OPO:'Porto',MAD:'Madrid',VLC:'Valencia',BVA:'Paríž',ORY:'Paríž',CDG:'Paríž',CPH:'Kodaň',ARN:'Štokholm',NYO:'Štokholm',HEL:'Helsinki',RIX:'Riga',VNO:'Vilnius',TLL:'Tallinn',KRK:'Krakov',KTW:'Katovice',WRO:'Vroclav',BEG:'Belehrad',SOF:'Sofia',OTP:'Bukurešť',VCE:'Benátky',TSF:'Benátky',BLQ:'Bologna',FLR:'Florencia',CAG:'Cagliari',CTA:'Catania',BRU:'Brusel',AMS:'Amsterdam',EDI2:'',KEF:'Reykjavík',GVA:'Ženeva',ZRH:'Zürich',MUC:'Mníchov',FMM:'Memmingen',HHN:'Frankfurt-Hahn',CGN:'Kolín',DUS:'Düsseldorf',HAM:'Hamburg',RAK:'Marakéš',FEZ:'Fès',RBA:'Rabat',TFS:'Tenerife',LPA:'Gran Canaria',FUE:'Fuerteventura',DXB:'Dubaj',AUH:'Abú Zabí',SHJ:'Šardžá'};
+const WEEK=7*864e5,RETRY=12*36e5,NEWDAYS=60,LAYOVER=180;
+const SK={AGA:'Agadir',AHO:'Alghero',ALC:'Alicante',ATH:'Atény',GYD:'Baku',BCN:'Barcelona',BRI:'Bari',BSL:'Bazilej',BER:'Berlín',CRL:'Brusel',BRU:'Brusel',BOJ:'Burgas',DLM:'Dalaman',DTM:'Dortmund',DUB:'Dublin',EDI:'Edinburgh',EIN:'Eindhoven',GDN:'Gdansk',HRG:'Hurghada',CHQ:'Chania (Kréta)',EVN:'Jerevan',RMO:'Kišiňov',CFU:'Korfu',KSC:'Košice',KUT:'Kutaisi',SUF:'Lamezia Terme',ACE:'Lanzarote',LCA:'Larnaka',LBA:'Leeds/Bradford',STN:'Londýn',LTN:'Londýn',LGW:'Londýn',LHR:'Londýn',SEN:'Londýn',AGP:'Málaga',MLA:'Malta',MAN:'Manchester',MXP:'Miláno',BGY:'Miláno',LIN:'Miláno',NAP:'Neapol',NCE:'Nice',OHD:'Ochrid',OSL:'Oslo',TRF:'Oslo',PFO:'Pafos',PMO:'Palermo',PMI:'Palma de Mallorca',PSA:'Pisa',TGD:'Podgorica',PRN:'Priština',CIA:'Rím',FCO:'Rím',SJJ:'Sarajevo',JSI:'Skiathos',SKP:'Skopje',SKG:'Solún',TLV:'Tel Aviv',TIA:'Tirana',TPS:'Trapani',TRN:'Turín',TZL:'Tuzla',VAR:'Varna',WMI:'Varšava',WAW:'Varšava',ZAD:'Zadar',AYT:'Antalya',SAW:'Istanbul',IST:'Istanbul',JMK:'Mykonos',PDV:'Plovdiv',VIE:'Viedeň',PRG:'Praha',BUD:'Budapešť',HER:'Heraklion',RHO:'Rodos',ZTH:'Zakynthos',LIS:'Lisabon',OPO:'Porto',MAD:'Madrid',VLC:'Valencia',BVA:'Paríž',ORY:'Paríž',CDG:'Paríž',CPH:'Kodaň',ARN:'Štokholm',NYO:'Štokholm',HEL:'Helsinki',RIX:'Riga',VNO:'Vilnius',TLL:'Tallinn',KRK:'Krakov',KTW:'Katovice',WRO:'Vroclav',BEG:'Belehrad',SOF:'Sofia',OTP:'Bukurešť',VCE:'Benátky',TSF:'Benátky',BLQ:'Bologna',FLR:'Florencia',CAG:'Cagliari',CTA:'Catania',AMS:'Amsterdam',KEF:'Reykjavík',GVA:'Ženeva',ZRH:'Zürich',MUC:'Mníchov',FMM:'Memmingen',HHN:'Frankfurt-Hahn',CGN:'Kolín',DUS:'Düsseldorf',HAM:'Hamburg',RAK:'Marakéš',FEZ:'Fès',RBA:'Rabat',TFS:'Tenerife',TFN:'Tenerife',LPA:'Gran Canaria',FUE:'Fuerteventura',DXB:'Dubaj',AUH:'Abú Zabí',SHJ:'Šardžá',GRZ:'Graz',LNZ:'Linz',SZG:'Salzburg',KLU:'Klagenfurt',DEB:'Debrecín',BRQ:'Brno',OSR:'Ostrava',PED:'Pardubice',SPU:'Split',DBV:'Dubrovník',PUY:'Pula',RJK:'Rijeka',ZAG:'Záhreb',LJU:'Ľubľana',TSR:'Temešvár',CLJ:'Kluž',IAS:'Jasy',CMN:'Casablanca',TNG:'Tanger',FAO:'Faro',FNC:'Madeira',PDL:'Azory',SVQ:'Sevilla',IBZ:'Ibiza',MAH:'Menorca',NCL:'Newcastle',BHX:'Birmingham',BRS:'Bristol',GLA:'Glasgow',PIK:'Glasgow',SNN:'Shannon',ORK:'Cork',KIR:'Kerry',NOC:'Knock',BOD:'Bordeaux',MRS:'Marseille',LYS:'Lyon',TLS:'Toulouse',NTE:'Nantes',BGO:'Bergen',GOT:'Göteborg',BLL:'Billund',AAR:'Aarhus',POZ:'Poznaň',RZE:'Rzeszów',LUZ:'Lublin',GDN2:''};
 const FN={R:'Ryanair',W:'Wizz',E:'easyJet',O:'Iné'};
 const LS={get(k,d){try{const v=localStorage.getItem('lety.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lety.'+k,JSON.stringify(v));return true}catch(e){return false}}};
-const st={b:{W:true,R:true,O:false},q:'',sort:'name',sel:null,hot:null,from:null,oc:{R:true,W:true,E:true,O:true},oq:'',osort:'name',ohot:null};
+const st={mode:'dest',b:{W:true,R:true,O:false},q:'',sort:'name',sel:null,hot:null,from:null,oc:{R:true,W:true,E:true,O:true},oq:'',osort:'name',ohot:null,rc:{R:true,W:true,E:true,O:true},ra:null,rb:null,res:[],rsel:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let rn=null;try{rn=new Intl.DisplayNames(['sk'],{type:'region'})}catch(e){}
@@ -180,18 +231,33 @@ const hm=m=>{m=Math.round(m/5)*5;return Math.floor(m/60)+' h '+String(m%60).padS
 const fdate=iso=>{const [y,m,d]=iso.split('-');return `${+d}. ${+m}. ${y}`};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const daysAgo=iso=>(Date.now()-new Date(iso+'T12:00:00').getTime())/864e5;
+const gf=(a,b)=>`https://www.google.com/travel/flights?q=${encodeURIComponent('Flights from '+a+' to '+b)}`;
 
-let DATA=null,BTS=null,dests=[],btsCodes=new Set(),seen={};
+let DATA=null,BTS=null,dests=[],btsCodes=new Set(),seen={},cities=[],cityOf={};
 const famOf=(fam,oth,tg)=>{const f=[...fam].filter(x=>tg[x]);if(tg.O&&oth.length)f.push('O');return f};
+const apName=c=>SK[c]||(DATA.ap[c]||[c])[0];
+const apLL=c=>{const a=DATA.ap[c];return[a[3],a[2]]};
+const kmBetween=(a,b)=>Math.round(d3.geoDistance(apLL(a),apLL(b))*6371);
+const legMin=(r,a)=>r[4]||Math.round((r[3]||kmBetween(a,r[0]))/780*60+25);
 
+function resolve(d){ // indexy "iných" dopravcov -> mená
+  if(d._r)return d;Object.values(d.e).forEach(l=>l.forEach(r=>{r[2]=r[2].map(i=>d.oth[i])}));d._r=1;return d}
 function prepare(){
   const ap=DATA.ap,h=ap[DATA.home];BTS=[h[3],h[2]];
+  DATA.bts=DATA.e[DATA.home]||[];
   const groups=new Map();
-  DATA.bts.forEach(([to,fam,oth,km,min])=>{const a=ap[to];if(!a)return;const n=SK[to]||a[0],key=n+'|'+a[1];
+  DATA.bts.forEach(([to,fam,oth,km,min])=>{const a=ap[to];if(!a)return;const n=apName(to),key=n+'|'+a[1];
     if(!groups.has(key))groups.set(key,{n,cc:a[1],c:cName(a[1]),f:[]});
     groups.get(key).f.push({code:to,ap:a[4],ll:[a[3],a[2]],fam,oth,km:km||Math.round(d3.geoDistance(BTS,[a[3],a[2]])*6371),min})});
   dests=[...groups.values()].map((d,i)=>{d.i=i;d.ll=d.f[0].ll;d.km=Math.min(...d.f.map(f=>f.km));d.key=norm(d.n+' '+d.c+' '+d.f.map(f=>f.code+' '+f.ap+' '+ap[f.code][0]).join(' '));return d});
   btsCodes=new Set(DATA.bts.map(r=>r[0]));
+  // mestá pre vyhľadávač spojení
+  const cg=new Map();
+  Object.keys(DATA.e).forEach(c=>{const a=ap[c];if(!a)return;const n=apName(c),key=n+'|'+a[1];if(!cg.has(key))cg.set(key,{n,en:a[0],cc:a[1],codes:[],names:[]});const g=cg.get(key);g.codes.push(c);g.names.push(a[4])});
+  cities=[...cg.values()].map(g=>{g.cn=cName(g.cc);g.ll=[d3.mean(g.codes,c=>ap[c][3]),d3.mean(g.codes,c=>ap[c][2])];g.deg=d3.sum(g.codes,c=>DATA.e[c].length);g.key=norm(g.n+' '+g.en+' '+g.cn+' '+g.codes.join(' ')+' '+g.names.join(' '));g.label=g.n+', '+g.cn;return g});
+  cityOf={};cities.forEach(g=>g.codes.forEach(c=>cityOf[c]=g));
+  if(!st.ra||!cities.includes(st.ra))st.ra=cityOf[DATA.home]||null;
+  if(st.rb&&!cities.includes(st.rb))st.rb=cities.find(g=>g.label===st.rb.label)||null;
 }
 const routeKeys=bts=>bts.flatMap(([to,fam,oth])=>[...fam].map(f=>to+'>'+f).concat(oth.length?[to+'>O']:[]));
 function markSeen(){
@@ -203,24 +269,32 @@ const isNew=(code,fs)=>fs.some(f=>{const v=seen[code+'>'+f];return v&&v!=='0'&&d
 const vf=d=>d.f.filter(f=>famOf(f.fam,f.oth,st.b).length);
 const qok=d=>!st.q||d.key.includes(norm(st.q));
 
-const box=document.getElementById('box'),svg=d3.select('#map');
-const gz=svg.append('g'),gLand=gz.append('g'),gRing=gz.append('g'),gRt=gz.append('g'),gO=gz.append('g');
-const gOv=svg.append('g'),gOm=gOv.append('g'),gMk=gOv.append('g'),gLb=gOv.append('g'),gHome=gOv.append('g').attr('class','home');
+const box=document.getElementById('box'),svg=d3.select('#map'),mainEl=document.getElementById('main');
+const gz=svg.append('g'),gLand=gz.append('g'),gRing=gz.append('g'),gRt=gz.append('g'),gO=gz.append('g'),gR=gz.append('g');
+const gOv=svg.append('g'),gOm=gOv.append('g'),gMk=gOv.append('g'),gRp=gOv.append('g'),gLb=gOv.append('g'),gHome=gOv.append('g').attr('class','home');
 let proj,path,land=null,t=d3.zoomIdentity,w=0,h=0;
 const zoom=d3.zoom().scaleExtent([.3,14]).on('zoom',e=>{t=e.transform;gz.attr('transform',t);gRing.selectAll('text').style('font-size',12/t.k+'px').style('stroke-width',3/t.k);overlay()});
 svg.call(zoom).on('dblclick.zoom',null);
-svg.on('click',e=>{if(e.target===svg.node()||e.target.closest('.land'))select(null)});
+svg.on('click',e=>{if(st.mode==='dest'&&(e.target===svg.node()||e.target.closest('.land')))select(null)});
 document.getElementById('zi').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);
 document.getElementById('zo').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);
-document.getElementById('zr').onclick=()=>st.sel?fit():svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity);
+document.getElementById('zr').onclick=()=>st.mode==='route'&&st.res.length?fitPts(itinPts(st.res[st.rsel])):st.sel?fit():svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity);
 function arc(p0,p1,sg){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],k=.13*sg;return `M${p0[0]},${p0[1]}Q${(p0[0]+p1[0])/2-dy*k},${(p0[1]+p1[1])/2+dx*k} ${p1[0]},${p1[1]}`}
+
+// skrytie panela
+const ptg=document.getElementById('ptg');
+const icoL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',icoR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+function setPanel(hide){mainEl.classList.toggle('nopanel',hide);ptg.setAttribute('aria-pressed',hide);ptg.setAttribute('aria-label',hide?'Zobraziť panel':'Skryť panel');ptg.innerHTML=hide?icoL+'<span>Panel</span>':icoR+'<span>Skryť panel</span>';LS.set('nopanel',hide)}
+ptg.onclick=()=>setPanel(!mainEl.classList.contains('nopanel'));
+setPanel(LS.get('nopanel',false));
+// v ľavom rohu je tlačidlo, preto ho dáme vpravo hore vedľa zoomu, ak je panel skrytý? ponecháme vľavo.
 
 function build(){
   if(!DATA)return;
   w=box.clientWidth;h=box.clientHeight;if(!w||!h)return;
   svg.attr('viewBox',`0 0 ${w} ${h}`);
   const pad=Math.min(60,w*.08);
-  proj=d3.geoAzimuthalEquidistant().rotate([-BTS[0],-BTS[1]]).fitExtent([[pad,pad],[w-pad,h-pad]],{type:'MultiPoint',coordinates:dests.map(d=>d.ll).concat([BTS])});
+  proj=d3.geoAzimuthalEquidistant().rotate([-BTS[0],-BTS[1]]).fitExtent([[pad,pad+30],[w-pad,h-pad]],{type:'MultiPoint',coordinates:dests.map(d=>d.ll).concat([BTS])});
   zoom.translateExtent([[-w*4,-h*4],[w*5,h*5]]);
   path=d3.geoPath(proj);
   if(land)gLand.selectAll('path').data(land.features).join('path').attr('class','land').attr('d',path);
@@ -236,32 +310,36 @@ function build(){
 
 function onward(){
   if(!st.from)return[];
-  return(DATA.rt[st.from]||[]).map(([to,fam,oth,km,min])=>{
+  return(DATA.e[st.from]||[]).map(([to,fam,oth,km,min])=>{
     const a=DATA.ap[to];if(!a)return null;
     const fs=famOf(fam,oth,st.oc);if(!fs.length)return null;
-    return{to,name:SK[to]||a[0],cc:a[1],cn:cName(a[1]),ll:[a[3],a[2]],ap:a[4],fam,oth,fs,col:fs.length>1?'M':fs[0],km,min,bts:btsCodes.has(to)}
+    return{to,name:apName(to),cc:a[1],cn:cName(a[1]),ll:[a[3],a[2]],ap:a[4],fam,oth,fs,col:fs.length>1?'M':fs[0],km,min,bts:btsCodes.has(to)}
   }).filter(Boolean);
 }
 const oqok=o=>!st.oq||norm(o.name+' '+o.cn+' '+o.to+' '+o.ap+' '+DATA.ap[o.to][0]).includes(norm(st.oq));
 
 function update(){
   if(!DATA||!proj)return;
+  const rm=st.mode==='route';
+  gz.classed('rmode',rm);
+  gMk.style('display',rm?'none':null);gOm.style('display',rm?'none':null);gHome.style('display',null);
   const vis=dests.filter(d=>vf(d).length&&qok(d));
   if(st.sel&&!vf(st.sel).length)st.sel=null;
   if(st.sel&&!st.sel.f.some(f=>f.code===st.from))st.from=vf(st.sel)[0].code;
   const show=new Set(vis);if(st.sel)show.add(st.sel);
   gRt.selectAll('path').style('display',r=>show.has(r.d)&&st.b[r.a]?null:'none').classed('on',r=>r.d===st.sel&&r.f.code===st.from);
-  gz.classed('dim',!!st.sel);gOv.classed('sel',!!st.sel);
+  gz.classed('dim',!!st.sel&&!rm);gOv.classed('sel',!!st.sel);
   const mk=gMk.selectAll('g.mk').data([...show],d=>d.i).join(en=>{const g=en.append('g').attr('class','mk');g.on('click',(e,d)=>{e.stopPropagation();select(d)}).on('mouseenter',(e,d)=>{st.hot=d;overlay()}).on('mouseleave',()=>{st.hot=null;overlay()});g.append('title');return g});
   mk.each(function(d){const g=d3.select(this),as=[...new Set(vf(d).flatMap(f=>famOf(f.fam,f.oth,st.b)))];g.select('title').text(d.n);g.selectAll('path,circle').remove();
     g.append('circle').attr('class','t').attr('r',14);
     if(as.length>=2){g.append('path').attr('class',as[0]).attr('d','M0,-6A6,6 0 0 0 0,6Z');g.append('path').attr('class',as[1]).attr('d','M0,-6A6,6 0 0 1 0,6Z')}else g.append('path').attr('class',as[0]).attr('d','M-6,0a6,6 0 1 0 12,0a6,6 0 1 0 -12,0');
     g.append('circle').attr('class','o').attr('r',6.5)}).classed('on',d=>d===st.sel);
   stats(vis);list(vis);
-  const on=st.sel?onward():[];
-  drawOn(on);panel2();overlay();
-  document.getElementById('pv1').hidden=!!st.sel;document.getElementById('pv2').hidden=!st.sel;
-  document.getElementById('lg').hidden=!st.sel;
+  const on=st.sel&&!rm?onward():[];
+  drawOn(on);if(st.sel)panel2();drawItin();overlay();
+  document.getElementById('pv1').hidden=rm||!!st.sel;document.getElementById('pv2').hidden=rm||!st.sel;document.getElementById('pv3').hidden=!rm;
+  document.getElementById('lg').hidden=!(st.sel||rm&&st.res.length);
+  document.getElementById('t1').setAttribute('aria-selected',!rm);document.getElementById('t2').setAttribute('aria-selected',rm);
 }
 
 let curOn=[],pin=false;
@@ -283,23 +361,30 @@ function hotOn(fromClick){
 
 function overlay(){
   if(!proj||!DATA)return;
-  const T=p=>t.apply(p),bp=T(proj(BTS));
+  const T=p=>t.apply(p),bp=T(proj(BTS)),rm=st.mode==='route';
   gMk.selectAll('g.mk').attr('transform',d=>{const p=T(d.p);return`translate(${p[0]},${p[1]})`});
   gOm.selectAll('circle').attr('cx',o=>T(o.p)[0]).attr('cy',o=>T(o.p)[1]);
+  gRp.selectAll('circle').attr('cx',o=>T(o.p)[0]).attr('cy',o=>T(o.p)[1]);
   gHome.selectAll('*').remove();
   gHome.append('rect').attr('x',bp[0]-7).attr('y',bp[1]-7).attr('width',14).attr('height',14).attr('rx',3);
-  const placed=[[bp[0]-9,bp[1]-9,bp[0]+9,bp[1]+9]];
+  const placed=[[bp[0]-9,bp[1]-9,bp[0]+9,bp[1]+9],[0,0,ptg.offsetWidth+16,60]];
   const hit=r=>r[0]<0||r[1]<0||r[2]>w||r[3]>h||placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
-  const items=[{k:'BTS',n:'Bratislava',p:bp,pri:2e6,cls:'on'}];
-  const mains=gMk.selectAll('g.mk').data();
-  mains.forEach(d=>{const p=T(d.p);placed.push([p[0]-7,p[1]-7,p[0]+7,p[1]+7]);if(!st.sel||d===st.sel||d===st.hot)items.push({k:'d'+d.i,n:d.n,p,pri:(d===st.sel?3e6:0)+(d===st.hot?1e6:0)+(st.sel?0:vf(d).length*1e4+d.km),cls:d===st.sel||d===st.hot?'on':''})});
-  curOn.forEach(o=>{const p=T(o.p);placed.push([p[0]-4,p[1]-4,p[0]+4,p[1]+4]);if(!(st.sel&&st.sel.f.some(f=>f.code===o.to)))items.push({k:'o'+o.to,n:o.name,p,pri:(o.to===st.ohot?2.5e6:0)+5e5+(o.km||0),cls:o.to===st.ohot?'on':'sm'})});
+  const items=[{k:'BTS',n:'Bratislava',p:bp,pri:rm?1:2e6,cls:rm?'sm':'on'}];
+  if(rm){
+    rpts.forEach(o=>{const p=T(o.p);placed.push([p[0]-7,p[1]-7,p[0]+7,p[1]+7]);items.push({k:'r'+o.c,n:o.n,p,pri:3e6,cls:'on'})});
+  }else{
+    const mains=gMk.selectAll('g.mk').data();
+    mains.forEach(d=>{const p=T(d.p);placed.push([p[0]-7,p[1]-7,p[0]+7,p[1]+7]);if(!st.sel||d===st.sel||d===st.hot)items.push({k:'d'+d.i,n:d.n,p,pri:(d===st.sel?3e6:0)+(d===st.hot?1e6:0)+(st.sel?0:vf(d).length*1e4+d.km),cls:d===st.sel||d===st.hot?'on':''})});
+    curOn.forEach(o=>{const p=T(o.p);placed.push([p[0]-4,p[1]-4,p[0]+4,p[1]+4]);if(!(st.sel&&st.sel.f.some(f=>f.code===o.to)))items.push({k:'o'+o.to,n:o.name,p,pri:(o.to===st.ohot?2.5e6:0)+5e5+(o.km||0),cls:o.to===st.ohot?'on':'sm'})});
+  }
   items.sort((a,b)=>b.pri-a.pri);
   const out=[];
   for(const it of items){const p=it.p,on=it.cls==='on',fs=on?14:it.cls==='sm'?11.5:12.5,tw=it.n.length*fs*.56+4,th=fs;
-    if(it.k==='BTS'){const x=p[0]+12,y=p[1]-10;placed.push([x,y-14,x+80,y+3]);out.push({...it,x,y,a:'start'});continue}
-    const cands=[[p[0]+9,p[1]+fs*.35,'start'],[p[0]-9,p[1]+fs*.35,'end'],[p[0],p[1]-9,'middle'],[p[0],p[1]+9+fs,'middle']];
-    for(const [x,y,a] of cands){const x0=a==='start'?x:a==='end'?x-tw:x-tw/2,r=[x0,y-th,x0+tw,y+3];if(on||!hit(r)){placed.push(r);out.push({...it,x,y,a});break}}}
+    if(it.k==='BTS'&&!rm){const x=p[0]+12,y=p[1]-10;placed.push([x,y-14,x+80,y+3]);out.push({...it,x,y,a:'start'});continue}
+    const cands=[[p[0]+10,p[1]+fs*.35,'start'],[p[0]-10,p[1]+fs*.35,'end'],[p[0],p[1]-10,'middle'],[p[0],p[1]+10+fs,'middle']];
+    let done=false;
+    for(const [x,y,a] of cands){const x0=a==='start'?x:a==='end'?x-tw:x-tw/2,r=[x0,y-th,x0+tw,y+3];if(!hit(r)){placed.push(r);out.push({...it,x,y,a});done=true;break}}
+    if(!done&&on){const [x,y,a]=cands[0];out.push({...it,x,y,a})}}
   gLb.selectAll('text').data(out,o=>o.k).join('text').attr('class',o=>'lb '+o.cls).attr('x',o=>o.x).attr('y',o=>o.y).attr('text-anchor',o=>o.a).text(o=>o.n);
 }
 
@@ -312,12 +397,12 @@ function stats(vis){
 }
 
 const srt=(k,n,c)=>k==='km'?(a,b)=>(a.km||0)-(b.km||0):k==='c'?(a,b)=>c(a).localeCompare(c(b),'sk')||n(a).localeCompare(n(b),'sk'):(a,b)=>n(a).localeCompare(n(b),'sk');
-const chips=(fam,oth,tg,names)=>[...fam].filter(f=>tg[f]).map(f=>`<span class="chip ${f}">${FN[f]}</span>`).join('')+(tg.O?(names?oth.map(n=>`<span class="chip O">${esc(n)}</span>`).join(''):(oth.length?'<span class="chip O">Iné</span>':'')):'');
+const chips=(fam,oth,tg)=>[...fam].filter(f=>tg[f]).map(f=>`<span class="chip ${f}">${FN[f]}</span>`).join('')+(tg.O?oth.map(n=>`<span class="chip O">${esc(n)}</span>`).join(''):'');
 const ul=document.getElementById('list');
 function list(vis){
   const s=vis.slice().sort(srt(st.sort,d=>d.n,d=>d.c));
   ul.innerHTML=s.map(d=>{const fl=vf(d),fam=[...new Set(fl.flatMap(f=>[...f.fam]))].join(''),oth=[...new Set(fl.flatMap(f=>f.oth))],nw=fl.some(f=>isNew(f.code,famOf(f.fam,f.oth,st.b)));
-    return`<li data-i="${d.i}" tabindex="0"><div><b>${esc(d.n)}</b>${nw?'<span class="new">NOVÉ</span>':''}<div class="c">${esc(d.c)} · ${esc(fl.map(f=>f.code).join(', '))}</div></div><div><div class="ch">${chips(fam,oth,st.b,true)}</div><div class="k">${d.km.toLocaleString('sk-SK')} km</div></div></li>`}).join('');
+    return`<li data-i="${d.i}" tabindex="0"><div><b>${esc(d.n)}</b>${nw?'<span class="new">NOVÉ</span>':''}<div class="c">${esc(d.c)} · ${esc(fl.map(f=>f.code).join(', '))}</div></div><div><div class="ch">${chips(fam,oth,st.b)}</div><div class="k">${d.km.toLocaleString('sk-SK')} km</div></div></li>`}).join('');
   document.getElementById('empty').hidden=s.length>0;
 }
 const pick=e=>{const li=e.target.closest('li');if(li)select(dests[+li.dataset.i])};
@@ -333,11 +418,11 @@ function panel2(){
   document.getElementById('oh').textContent=d.n;
   const s=curOn.slice().sort(srt(st.osort,o=>o.name,o=>o.cn));
   document.getElementById('os').textContent=`Z letiska ${fa?fa[4]:st.from} (${st.from}): ${curOn.length} destinácií v ${new Set(curOn.map(o=>o.cc)).size} krajinách`;
-  document.getElementById('obts').innerHTML=`<h3>Z Bratislavy · ${d.km.toLocaleString('sk-SK')} km</h3>`+fl.map(f=>`<div class="fl"><div class="ch">${chips(f.fam,f.oth,st.b,true)}</div><div><b>${esc(f.ap)} (${f.code})</b>${isNew(f.code,famOf(f.fam,f.oth,st.b))?'<span class="new">NOVÉ</span>':''}<small>${f.min?'let cca '+hm(f.min):''}</small></div><div class="lk"><a href="https://www.google.com/travel/flights?q=${encodeURIComponent('Flights from BTS to '+f.code)}" target="_blank" rel="noopener">Google Flights ↗</a>${f.fam.includes('W')?'<a href="https://wizzair.com/sk-sk" target="_blank" rel="noopener">Wizz Air ↗</a>':''}${f.fam.includes('R')?'<a href="https://www.ryanair.com/sk/sk" target="_blank" rel="noopener">Ryanair ↗</a>':''}</div></div>`).join('');
+  document.getElementById('obts').innerHTML=`<h3>Z Bratislavy · ${d.km.toLocaleString('sk-SK')} km</h3>`+fl.map(f=>`<div class="fl"><div class="ch">${chips(f.fam,f.oth,st.b)}</div><div><b>${esc(f.ap)} (${f.code})</b>${isNew(f.code,famOf(f.fam,f.oth,st.b))?'<span class="new">NOVÉ</span>':''}<small>${f.min?'let cca '+hm(f.min):''}</small></div><div class="lk"><a href="${gf('BTS',f.code)}" target="_blank" rel="noopener">Google Flights ↗</a>${f.fam.includes('W')?'<a href="https://wizzair.com/sk-sk" target="_blank" rel="noopener">Wizz Air ↗</a>':''}${f.fam.includes('R')?'<a href="https://www.ryanair.com/sk/sk" target="_blank" rel="noopener">Ryanair ↗</a>':''}</div></div>`).join('');
   const of=document.getElementById('ofrom');
   of.hidden=fl.length<2;
   of.innerHTML=fl.map(f=>`<button data-f="${f.code}" aria-pressed="${f.code===st.from}">${esc(f.ap)} (${f.code})</button>`).join('');
-  oul.innerHTML=s.map(o=>`<li data-t="${o.to}" class="${o.to===st.ohot?'on':''}" tabindex="0"><div><b>${esc(o.name)}</b>${o.bts?'<span class="bts" title="Lieta sa sem aj priamo z Bratislavy">BTS</span>':''}<div class="c">${esc(o.cn)} · ${esc(o.ap)} (${o.to})</div></div><div><div class="ch">${chips(o.fam,o.oth,st.oc,true)}</div><div class="k">${o.km?o.km.toLocaleString('sk-SK')+' km':''}${o.min?' · '+hm(o.min):''}</div></div></li>`).join('');
+  oul.innerHTML=s.map(o=>`<li data-t="${o.to}" class="${o.to===st.ohot?'on':''}" tabindex="0"><div><b>${esc(o.name)}</b>${o.bts?'<span class="bts" title="Lieta sa sem aj priamo z Bratislavy">BTS</span>':''}<div class="c">${esc(o.cn)} · ${esc(o.ap)} (${o.to})</div></div><div><div class="ch">${chips(o.fam,o.oth,st.oc)}</div><div class="k">${o.km?o.km.toLocaleString('sk-SK')+' km':''}${o.min?' · '+hm(o.min):''}</div></div></li>`).join('');
   document.getElementById('oempty').hidden=s.length>0;
 }
 oul.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;st.ohot=st.ohot===li.dataset.t?null:li.dataset.t;hotOn(true)});
@@ -345,22 +430,26 @@ oul.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDef
 oul.addEventListener('mouseover',e=>{if(pin)return;const li=e.target.closest('li');const t2=li?li.dataset.t:null;if(t2!==st.ohot){st.ohot=t2;hotOn()}});
 oul.addEventListener('mouseleave',()=>{if(!pin){st.ohot=null;hotOn()}});
 document.getElementById('ofrom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.from=b.dataset.f;st.ohot=null;pin=false;update();fit()});
-const tg=(sel,obj)=>document.querySelectorAll(sel+' button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;obj[c]=!obj[c];if(!Object.values(obj).some(Boolean))obj[c]=true;document.querySelectorAll(sel+' button').forEach(x=>x.setAttribute('aria-pressed',obj[x.dataset.c]));update()});
-tg('#ocar',st.oc);tg('#bcar',st.b);
+const tg=(sel,obj,cb)=>document.querySelectorAll(sel+' button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;obj[c]=!obj[c];if(!Object.values(obj).some(Boolean))obj[c]=true;document.querySelectorAll(sel+' button').forEach(x=>x.setAttribute('aria-pressed',obj[x.dataset.c]));(cb||update)()});
+tg('#ocar',st.oc);tg('#bcar',st.b);tg('#rcar',st.rc,()=>{if(st.res.length||st.rb)search()});
 document.getElementById('oq').oninput=e=>{st.oq=e.target.value.trim();update()};
 document.getElementById('osort').onchange=e=>{st.osort=e.target.value;update()};
 document.getElementById('q').oninput=e=>{st.q=e.target.value.trim();update()};
 document.getElementById('sort').onchange=e=>{st.sort=e.target.value;update()};
 document.getElementById('back').onclick=()=>select(null);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pin){st.ohot=null;hotOn(true)}else select(null)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pin){st.ohot=null;hotOn(true)}else if(st.mode==='dest')select(null)}});
 
+function fitPts(pts){
+  if(!pts.length)return;
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.max(.3,Math.min(8,.82*Math.min(w/Math.max(x1-x0,60),(h-60)/Math.max(y1-y0,60))));
+  svg.transition().duration(700).call(zoom.transform,d3.zoomIdentity.translate(w/2-k*(x0+x1)/2,(h+40)/2-k*(y0+y1)/2).scale(k));
+}
 function fit(){
   if(!st.sel||!proj)return;
   const pts=[proj(BTS),...curOn.map(o=>o.p)];const fa=DATA.ap[st.from];if(fa)pts.push(proj([fa[3],fa[2]]));
-  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const k=Math.max(.3,Math.min(8,.86*Math.min(w/Math.max(x1-x0,40),h/Math.max(y1-y0,40))));
-  svg.transition().duration(700).call(zoom.transform,d3.zoomIdentity.translate(w/2-k*(x0+x1)/2,h/2-k*(y0+y1)/2).scale(k));
+  fitPts(pts);
 }
 function select(d){
   const same=d&&d===st.sel;
@@ -370,6 +459,115 @@ function select(d){
   if(d&&!same)fit();
   if(!d)svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity);
   if(d&&matchMedia('(max-width:900px)').matches)box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ---- režimy ----
+function setMode(m){st.mode=m;if(m==='route'&&st.sel){st.sel=null}update();
+  if(m==='route'){if(st.res.length)fitPts(itinPts(st.res[st.rsel]));else svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity)}
+  else svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity)}
+document.getElementById('t1').onclick=()=>setMode('dest');
+document.getElementById('t2').onclick=()=>setMode('route');
+
+// ---- vyhľadávač spojení ----
+function suggest(inp,listEl,setter){
+  let items=[],idx=-1;
+  const render=()=>{listEl.innerHTML=items.map((g,i)=>`<li data-i="${i}" class="${i===idx?'on':''}"><b>${esc(g.n)}</b> <small>${esc(g.cn)} · ${esc(g.codes.join(', '))}</small></li>`).join('');listEl.hidden=!items.length};
+  const find=()=>{const q=norm(inp.value.trim());if(!q){items=[];render();return}
+    const sc=g=>{const n=norm(g.n),e=norm(g.en);let s=g.codes.some(c=>norm(c)===q)?0:n.startsWith(q)||e.startsWith(q)?1:g.key.includes(q)?2:9;return s};
+    items=cities.map(g=>[sc(g),g]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].deg-a[1].deg).slice(0,8).map(x=>x[1]);idx=items.length?0:-1;render()};
+  const choose=g=>{setter(g);inp.value=g.label;items=[];render()};
+  inp.addEventListener('input',()=>{setter(null);find()});
+  inp.addEventListener('focus',()=>{inp.select&&inp.select()});
+  inp.addEventListener('keydown',e=>{if(listEl.hidden)return;if(e.key==='ArrowDown'){idx=Math.min(items.length-1,idx+1);render();e.preventDefault()}else if(e.key==='ArrowUp'){idx=Math.max(0,idx-1);render();e.preventDefault()}else if(e.key==='Enter'&&items[idx]){choose(items[idx]);e.preventDefault()}else if(e.key==='Escape'){items=[];render()}});
+  listEl.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();choose(items[+li.dataset.i])}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{items=[];render()},150));
+  return{bestGuess(){if(!items.length)find();return items[0]||null}};
+}
+const ra=document.getElementById('ra'),rb=document.getElementById('rb');
+const sA=suggest(ra,document.getElementById('sa'),g=>st.ra=g),sB=suggest(rb,document.getElementById('sb'),g=>st.rb=g);
+document.getElementById('swap').onclick=()=>{[st.ra,st.rb]=[st.rb,st.ra];ra.value=st.ra?st.ra.label:'';rb.value=st.rb?st.rb.label:'';if(st.ra&&st.rb)search()};
+document.getElementById('go').onclick=()=>search();
+document.getElementById('rad').onchange=()=>{if(st.res.length)search()};
+document.getElementById('stops').onchange=()=>{if(st.res.length)search()};
+
+function endpoints(city,rad){ // letiská mesta + v okolí
+  const m=new Map();city.codes.forEach(c=>m.set(c,0));
+  if(rad>0)Object.keys(DATA.e).forEach(c=>{if(m.has(c))return;const d=Math.round(d3.geoDistance(city.ll,apLL(c))*6371);if(d<=rad)m.set(c,d)});
+  return m;
+}
+function search(){
+  if(!DATA)return;
+  if(!st.ra){st.ra=sA.bestGuess();if(st.ra)ra.value=st.ra.label}
+  if(!st.rb){st.rb=sB.bestGuess();if(st.rb)rb.value=st.rb.label}
+  const sum=document.getElementById('rsum'),out=document.getElementById('rres');
+  if(!st.ra||!st.rb){sum.textContent='Vyber mesto odkiaľ aj kam zo zoznamu návrhov.';out.innerHTML='';return}
+  if(st.ra===st.rb){sum.textContent='Odkiaľ a kam je to isté mesto.';out.innerHTML='';return}
+  const rad=+document.getElementById('rad').value,maxS=+document.getElementById('stops').value;
+  const S=endpoints(st.ra,rad),T=endpoints(st.rb,rad);
+  const ok=r=>famOf(r[1],r[2],st.rc).length>0;
+  const adj=c=>(DATA.e[c]||[]).filter(ok);
+  const direct=Math.max(1,d3.geoDistance(st.ra.ll,st.rb.ll)*6371);
+  const res=[];
+  const mk=(legs)=>{ // legs: [[from,route]]
+    const fly=d3.sum(legs,([a,r])=>legMin(r,a)),km=d3.sum(legs,([a,r])=>r[3]||kmBetween(a,r[0]));
+    const g0=S.get(legs[0][0]),g1=T.get(legs[legs.length-1][1][0]);
+    const score=fly+LAYOVER*(legs.length-1)+(g0?30+g0:0)+(g1?30+g1:0)+Math.max(0,km/direct-1.15)*240;
+    return{legs,fly,km,g0,g1,score,total:fly+LAYOVER*(legs.length-1)}};
+  // priamo
+  S.forEach((g,a)=>adj(a).forEach(r=>{if(T.has(r[0]))res.push(mk([[a,r]]))}));
+  // 1 prestup
+  const into=new Map();// y -> [ [y,route to b] ]
+  Object.keys(DATA.e).forEach(y=>{if(S.has(y)||T.has(y))return;DATA.e[y].forEach(r=>{if(T.has(r[0])&&ok(r)){if(!into.has(y))into.set(y,[]);into.get(y).push(r)}})});
+  S.forEach((g,a)=>adj(a).forEach(r1=>{const x=r1[0];if(T.has(x)||S.has(x))return;
+    (into.get(x)||[]).forEach(r2=>res.push(mk([[a,r1],[x,r2]])));
+    if(maxS>=2)adj(x).forEach(r2=>{const y=r2[0];if(y===x||S.has(y)||T.has(y))return;(into.get(y)||[]).forEach(r3=>res.push(mk([[a,r1],[x,r2],[y,r3]])))});
+  }));
+  // filtrovanie: rozumná zachádzka, unikátnosť, najlepšie
+  const seenK=new Set(),best=[];
+  res.filter(o=>o.legs.length===1||o.km/direct<=1.9).sort((a,b)=>a.score-b.score).forEach(o=>{
+    const key=o.legs.map(([a,r])=>a+'-'+r[0]).join('|');if(seenK.has(key))return;seenK.add(key);best.push(o)});
+  const n1=best.filter(o=>o.legs.length===1).slice(0,4),n2=best.filter(o=>o.legs.length===2).slice(0,8);
+  const bestScore=best.length?best[0].score:0;
+  const n3=best.filter(o=>o.legs.length===3&&(n2.length<3||o.score<bestScore*1.35)).slice(0,5);
+  st.res=[...n1,...n2,...n3].sort((a,b)=>a.legs.length-b.legs.length||a.score-b.score);
+  st.rsel=0;
+  if(st.res.length){const top=st.res.reduce((m,o)=>o.score<m.score?o:m,st.res[0]);st.rsel=st.res.indexOf(top)}
+  sum.textContent=st.res.length?`${st.ra.n} → ${st.rb.n}: ${st.res.length} možností. Najlepšie hodnotené je zvýraznené.`:`Nenašiel som spojenie s najviac ${maxS} prestupmi. Skús pridať letiská v okolí, ďalších dopravcov alebo viac prestupov.`;
+  renderRes();update();
+  if(st.res.length)fitPts(itinPts(st.res[st.rsel]));
+  if(matchMedia('(max-width:900px)').matches&&st.res.length)box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function legHtml(a,r){
+  const fs=famOf(r[1],r[2],st.rc),b=r[0];
+  return`<div class="leg"><div><b>${esc(apName(a))} → ${esc(apName(b))}</b></div><div class="ch">${chips(r[1],r[2],st.rc)}</div><small>${esc(DATA.ap[a][4])} (${a}) → ${esc(DATA.ap[b][4])} (${b}) · let cca ${hm(legMin(r,a))} · <a href="${gf(a,b)}" target="_blank" rel="noopener">časy a ceny ↗</a></small></div>`}
+function renderRes(){
+  const out=document.getElementById('rres');
+  out.innerHTML=st.res.map((o,i)=>{
+    const n=o.legs.length-1,via=o.legs.slice(1).map(([a])=>apName(a)).join(' a ');
+    const title=n===0?'Priamy let':n===1?`1 prestup – ${via}`:`2 prestupy – ${via}`;
+    let body='';
+    if(o.g0)body+=`<div class="lay">Po zemi: ${esc(st.ra.n)} → letisko ${esc(apName(o.legs[0][0]))} (${o.legs[0][0]}), cca ${o.g0} km</div>`;
+    o.legs.forEach(([a,r],j)=>{if(j>0)body+=`<div class="lay">Prestup: ${esc(apName(a))} – nechaj si aspoň 3 h${o.legs[j-1][1][0]!==a?' (zmena letiska!)':''}</div>`;body+=legHtml(a,r)});
+    if(o.g1)body+=`<div class="lay">Po zemi: letisko ${esc(apName(o.legs[o.legs.length-1][1][0]))} → ${esc(st.rb.n)}, cca ${o.g1} km</div>`;
+    return`<div class="it${i===st.rsel?' on':''}" data-i="${i}" tabindex="0"><h4>${esc(title)}<span>${n?'cca '+hm(o.total)+' vrátane prestupov':'cca '+hm(o.total)}</span></h4><div style="font-size:13px;color:var(--mut)">let spolu ${hm(o.fly)} · ${Math.round(o.km).toLocaleString('sk-SK')} km</div>${body}</div>`}).join('')+(st.res.length?`<p class="note"><a href="${gf(st.ra.codes[0],st.rb.codes[0])}" target="_blank" rel="noopener">Porovnať v Google Flights aj s klasickými aerolinkami ↗</a></p>`:'');
+}
+document.getElementById('rres').addEventListener('click',e=>{if(e.target.closest('a'))return;const it=e.target.closest('.it');if(!it)return;st.rsel=+it.dataset.i;document.querySelectorAll('.it').forEach(x=>x.classList.toggle('on',x===it));drawItin();overlay();fitPts(itinPts(st.res[st.rsel]))});
+let rpts=[];
+function itinPts(o){if(!o)return[];const cs=[o.legs[0][0],...o.legs.map(([a,r])=>r[0])];const p=cs.map(c=>proj(apLL(c)));if(o.g0)p.push(proj(st.ra.ll));if(o.g1)p.push(proj(st.rb.ll));return p}
+function drawItin(){
+  const o=st.mode==='route'?st.res[st.rsel]:null;
+  const segs=[];rpts=[];
+  if(o&&proj){
+    const cs=[o.legs[0][0],...o.legs.map(([a,r])=>r[0])];
+    if(o.g0)segs.push({c:'G',d:[st.ra.ll,apLL(cs[0])]});
+    o.legs.forEach(([a,r])=>{const fs=famOf(r[1],r[2],st.rc);segs.push({c:fs.length>1?'M':fs[0],d:[apLL(a),apLL(r[0])]})});
+    if(o.g1)segs.push({c:'G',d:[apLL(cs[cs.length-1]),st.rb.ll]});
+    rpts=cs.map((c,i)=>({c,n:apName(c)+' ('+c+')',p:proj(apLL(c)),end:i===0||i===cs.length-1}));
+    if(o.g0)rpts.push({c:'A',n:st.ra.n,p:proj(st.ra.ll),end:true});
+    if(o.g1)rpts.push({c:'B',n:st.rb.n,p:proj(st.rb.ll),end:true});
+  }
+  gR.selectAll('path').data(segs).join('path').attr('class',s=>'lg '+s.c).attr('d',s=>path({type:'LineString',coordinates:s.d}));
+  gRp.selectAll('circle').data(rpts,o=>o.c).join('circle').attr('r',7).attr('class',o=>'rp'+(o.end?' end':''));
 }
 
 // ---- dáta a aktualizácia ----
@@ -383,21 +581,24 @@ function status(){
 function showChanges(){
   const c=LS.get('changes',null),el=document.getElementById('chg');
   if(!c||daysAgo(c.date)>NEWDAYS||(!c.added.length&&!c.removed.length)){el.hidden=true;return}
-  const nm=x=>{const [to,f]=x.split('>');return esc((SK[to]||(DATA.ap[to]||[to])[0])+' ('+FN[f]+')')};
+  const nm=x=>{const [to,f]=x.split('>');return esc((DATA.ap[to]?apName(to):to)+' ('+FN[f]+')')};
   el.hidden=false;
   el.innerHTML=`<b>Zmeny pri aktualizácii ${fdate(c.date)}:</b>`+(c.added.length?`<br>Pribudli: ${c.added.map(nm).join(', ')}`:'')+(c.removed.length?`<br>Ubudli: ${c.removed.map(nm).join(', ')}`:'');
 }
 function apply(data,fresh){
   const oldKeys=DATA?new Set(routeKeys(DATA.bts)):null;
-  DATA=data;
-  if(fresh&&oldKeys){const nk=new Set(routeKeys(DATA.bts));
-    const added=[...nk].filter(k=>!oldKeys.has(k)),removed=[...oldKeys].filter(k=>!nk.has(k));
+  DATA=resolve(data);
+  const nk=routeKeys(DATA.e[DATA.home]||[]);
+  if(fresh&&oldKeys){const ns=new Set(nk);
+    const added=nk.filter(k=>!oldKeys.has(k)),removed=[...oldKeys].filter(k=>!ns.has(k));
     if(added.length||removed.length)LS.set('changes',{date:today(),added,removed});
     say(added.length||removed.length?`Dáta aktualizované: ${added.length} nových, ${removed.length} zrušených liniek z Bratislavy.`:'Dáta aktualizované, linky z Bratislavy bez zmeny.');}
   const selName=st.sel&&st.sel.n;
   prepare();markSeen();
   st.sel=selName?dests.find(d=>d.n===selName)||null:null;
+  if(st.ra)ra.value=st.ra.label;
   status();showChanges();build();
+  if(st.mode==='route'&&st.res.length)search();
 }
 let busy=false;
 function refresh(manual){
@@ -414,11 +615,15 @@ upd.onclick=()=>refresh(true);
 function maybeRefresh(){const lc=LS.get('lastCheck',0),lt=LS.get('lastTry',0);if(Date.now()-lc>WEEK&&Date.now()-lt>RETRY)refresh(false)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')maybeRefresh()});
 
-const ro=new ResizeObserver(()=>{if(box.clientWidth!==w||box.clientHeight!==h)build()});ro.observe(box);
+const ro=new ResizeObserver(()=>{if(box.clientWidth!==w||box.clientHeight!==h){build();if(st.mode==='route'&&st.res.length)drawItin()}});ro.observe(box);
 fetch('land.json').then(r=>r.json()).then(j=>{land=j;const l=document.getElementById('load');if(l)l.remove();build()}).catch(()=>{document.getElementById('load').textContent='Podklad mapy sa nepodarilo načítať.'});
 const cached=LS.get('data',null);
-(cached&&cached.bts?Promise.resolve(cached):fetch('seed.json').then(r=>r.json())).then(d=>{apply(d,false);maybeRefresh()}).catch(e=>{stx.textContent='Dáta sa nepodarilo načítať.';refresh(true)});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(cached&&cached.v===2&&cached.e?Promise.resolve(cached):fetch('seed.json').then(r=>r.json())).then(d=>{apply(d,false);if(!(cached&&cached.v===2))LS.set('lastCheck',LS.get('lastCheck',0));maybeRefresh()}).catch(e=>{stx.textContent='Dáta sa nepodarilo načítať.';refresh(true)});
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+}
 }
 </script>
 </body>
