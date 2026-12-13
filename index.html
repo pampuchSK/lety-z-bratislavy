@@ -47,9 +47,9 @@ header h1{font-size:clamp(26px,3.4vw,40px)}
 #toast[hidden]{display:none}
 </style>
 <header><div class="in">
-  <h1>Lety z Bratislavy</h1>
+  <h1><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Lety z Bratislavy</h1>
   <div id="stats"></div>
-  <div id="status"><span id="stx">Načítavam dáta…</span><button id="upd">Aktualizovať</button></div>
+  <div id="status"><span id="stx">Načítavam dáta…</span><button id="upd" aria-label="Aktualizovať dáta"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>Aktualizovať</span></button><button id="info" aria-label="O appke">i</button></div>
 </div></header>
 <div id="toast" hidden></div>
 
@@ -223,13 +223,69 @@ footer{background:var(--hd);color:#fff;padding:18px calc(20px + var(--sar)) calc
 footer .in{max-width:1600px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px 40px}
 footer p{margin:0 0 6px;opacity:.85}
 </style>
-<footer><div class="in">
+<footer id="sheet" role="dialog" aria-label="O appke"><div class="in">
+  <div class="sh"><h2>O appke</h2><button id="infox" aria-label="Zavrieť">×</button></div>
   <div><p><b>Ako to funguje.</b> Appka si raz za týždeň (pri otvorení, ak je pripojená na internet) stiahne aktuálnu sieť všetkých nízkonákladových liniek, nielen tých z Bratislavy, a uloží si ju, takže funguje aj offline. Tlačidlom Aktualizovať to spravíš hneď. Linky z Bratislavy, ktoré pribudli za posledných 60 dní, majú značku <span class="new">NOVÉ</span>.</p>
   <p><b>Pozor:</b> zoznam obsahuje aj sezónne linky a zmeny sa do neho dostávajú s oneskorením. Pred kúpou si linku a časy overte u dopravcu.</p></div>
   <div><p><b>Zdroj dát:</b> <a href="https://github.com/Jonty/airline-route-data">airline-route-data</a> (týždenne aktualizované dáta z flightsfrom.com). Mapové podklady: Natural Earth / world-atlas.</p>
   <p>Mapa je centrovaná na Bratislavu a vzdialenosti od nej sú skutočné – prerušované kruhy sú po 1 000 km. Časy letu sú orientačné.</p></div>
 </div></footer>
 
+<style id="shell">
+/* ---- rozloženie ako appka: všetko na jednu obrazovku, bez posúvania stránky ---- */
+:root{--sea:light-dark(#bfe3ee,#0a1820);--land:light-dark(#fbfbf2,#1c313c);--edge:light-dark(#9fc6d3,#30505e);--pan:light-dark(#ffffff,#0f1e26);--line:light-dark(#d5e3e8,#22404c);--soft:light-dark(#eef7fa,#163038);--halo:light-dark(#fbfbf2,#0a1820);--hd:light-dark(#13242e,#08131a)}
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;overscroll-behavior:none}
+header{flex:none;padding:calc(6px + var(--sat)) calc(14px + var(--sar)) 6px calc(14px + var(--sal));border-bottom:1px solid #ffffff14}
+header .in{max-width:none;flex-wrap:nowrap;gap:12px 22px;min-height:44px}
+header h1{font-size:21px;display:flex;align-items:center;gap:8px;white-space:nowrap;letter-spacing:-.01em}
+header h1 svg{color:var(--hl)}
+#stats{flex-wrap:nowrap;gap:16px;font-size:12px;line-height:1.15;opacity:.92}
+#stats b{font-size:17px}
+#status{margin-left:auto;flex-wrap:nowrap;gap:8px;font-size:12.5px;min-width:0}
+#stx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;opacity:.7}
+#upd{min-height:40px;padding:0 12px;display:flex;align-items:center;gap:6px;white-space:nowrap;border-radius:20px;font-size:14px}
+#info{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #ffffff66;background:none;color:#fff;font:700 17px/1 Georgia,serif;cursor:pointer}
+main{flex:1;min-height:0;max-width:none;margin:0;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}
+#box{height:auto;min-height:0}
+aside{height:auto;min-height:0;overflow:hidden;padding:12px calc(14px + var(--sar)) calc(6px + var(--sab)) 14px;background:var(--pan)}
+body.max #box{height:auto}
+#tabs{margin-bottom:12px}
+ul.ls li{padding:11px 6px}
+.lb{stroke:var(--halo);font-size:13px}.lb.sm{font-size:12px}
+/* ovládanie mapy */
+#mbar button,#zoom{box-shadow:0 2px 10px #0000002e}
+#ptg{border:0}
+#zoom{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--pan)}
+#zoom button{border:0;border-radius:0;border-bottom:1px solid var(--line)}
+#zoom button:last-child{border-bottom:0}
+#lg{left:12px;right:auto;bottom:calc(12px + var(--sab));display:flex;flex-wrap:wrap;gap:4px 14px;max-width:calc(100% - 24px);padding:6px 12px;border-radius:20px;box-shadow:0 2px 10px #0000002e}
+/* informácie ako vyskakovacie okno */
+footer{position:fixed;inset:0;z-index:20;background:#000a;display:none;place-items:center;padding:20px}
+body.info footer{display:grid}
+footer .in{display:block;max-width:620px;width:100%;max-height:85dvh;overflow:auto;background:var(--pan);color:var(--ink);border-radius:16px;padding:18px 22px 20px;box-shadow:0 20px 60px #0008}
+footer p{opacity:1;font-size:15px;margin:0 0 10px}
+footer .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+footer h2{font-size:24px}
+#infox{width:44px;height:44px;border:0;background:var(--soft);border-radius:50%;font-size:24px;cursor:pointer}
+/* iPad na výšku a menšie obrazovky: mapa hore, panel dole, každé sa posúva samostatne */
+/* kontrast v tmavom režime: tmavý text na svetlých farbách dopravcov */
+:root{--on:light-dark(#ffffff,#08131a)}
+.chip,.tg button[data-c][aria-pressed=true]{color:var(--on)!important}
+#tabs button[aria-selected=true]{background:light-dark(#ffffff,#2b4b59)}
+#rbtn{background:var(--hl);color:#13242e;border:0}
+#go{background:light-dark(#13242e,#f1c933);color:light-dark(#fff,#13242e)}
+@media(max-width:1000px){#stats{display:none}}
+@media(max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,56fr) minmax(0,44fr)}
+  #box{height:auto;min-height:0}
+  aside{border-left:0;border-top:1px solid var(--line);overflow:hidden}
+  ul.ls{overflow-y:auto}#pv2,#pv3{overflow-y:auto}
+  body.max main{grid-template-rows:minmax(0,1fr)}
+  #lg{display:none}
+}
+@media(max-width:600px){#stx{display:none}#upd span{display:none}header h1{font-size:18px}}
+</style>
 <script src="d3.min.js"></script>
 <script>
 {
@@ -483,7 +539,7 @@ document.getElementById('osort').onchange=e=>{st.osort=e.target.value;update()};
 document.getElementById('q').oninput=e=>{st.q=e.target.value.trim();update()};
 document.getElementById('sort').onchange=e=>{st.sort=e.target.value;update()};
 document.getElementById('back').onclick=()=>st.trail.length?focusAirport(st.trail[st.trail.length-1]):select(null);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pin){st.ohot=null;hotOn(true)}else if(st.mode==='dest')document.getElementById('back').click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('info'))document.body.classList.remove('info');else if(pin){st.ohot=null;hotOn(true)}else if(st.mode==='dest')document.getElementById('back').click()}});
 
 function fitPts(pts){
   if(!pts.length)return;
@@ -627,7 +683,8 @@ function status(){
   if(!DATA)return;
   const lc=LS.get('lastCheck',0);
   const nE=d3.sum(Object.values(DATA.e),l=>l.length),nA=Object.keys(DATA.e).length;
-  stx.textContent=`Dáta z ${fdate(DATA.at)} · ${nA.toLocaleString('sk-SK')} letísk, ${nE.toLocaleString('sk-SK')} liniek`+(lc?` · skontrolované ${new Date(lc).toLocaleDateString('sk-SK')}`:'');
+  stx.textContent=`Dáta z ${fdate(DATA.at)} · ${nE.toLocaleString('sk-SK')} liniek`;
+  stx.title=`${nA.toLocaleString('sk-SK')} letísk, ${nE.toLocaleString('sk-SK')} liniek`+(lc?` · naposledy skontrolované ${new Date(lc).toLocaleString('sk-SK')}`:'');
 }
 function showChanges(){
   const c=LS.get('changes',null),el=document.getElementById('chg');
@@ -658,14 +715,16 @@ let busy=false;
 function refresh(manual){
   if(busy)return;
   if(!navigator.onLine){if(manual)say('Nie si pripojený na internet.');return}
-  busy=true;upd.disabled=true;upd.textContent='Aktualizujem…';LS.set('lastTry',Date.now());
+  busy=true;upd.disabled=true;upd.querySelector('span').textContent='Aktualizujem…';LS.set('lastTry',Date.now());
   let wk;try{wk=new Worker('worker.js')}catch(e){done(false,'Worker sa nepodarilo spustiť');return}
   wk.postMessage({url:new URLSearchParams(location.search).get('src')});
   wk.onmessage=e=>{wk.terminate();if(e.data.ok){const d=e.data.data;d.at=today();if(!LS.set('data',d))console.warn('Uloženie dát zlyhalo');LS.set('lastCheck',Date.now());apply(d,true);done(true)}else done(false,e.data.error)};
   wk.onerror=e=>{wk.terminate();done(false,e.message)};
-  function done(ok,err){busy=false;upd.disabled=false;upd.textContent='Aktualizovať';if(!ok&&manual)say('Aktualizácia zlyhala: '+err+'. Skúsim to znova neskôr.');status()}
+  function done(ok,err){busy=false;upd.disabled=false;upd.querySelector('span').textContent='Aktualizovať';if(!ok&&manual)say('Aktualizácia zlyhala: '+err+'. Skúsim to znova neskôr.');status()}
 }
 upd.onclick=()=>refresh(true);
+document.getElementById('info').onclick=()=>document.body.classList.add('info');
+document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('#infox'))document.body.classList.remove('info')});
 function maybeRefresh(){const lc=LS.get('lastCheck',0),lt=LS.get('lastTry',0);if(Date.now()-lc>WEEK&&Date.now()-lt>RETRY)refresh(false)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')maybeRefresh()});
 
