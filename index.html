@@ -53,7 +53,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 390px;max-width:1600px;mar
 body.max header,body.max aside,body.max footer{display:none}
 body.max main{grid-template-columns:minmax(0,1fr);max-width:none}
 body.max #box{height:100dvh;min-height:0}
-body.max #mbar,body.max #zoom{top:calc(12px + var(--sat))}
+body.max #mbar,body.max #zoom{top:calc(12px + var(--blur))}
 #box{position:relative;height:calc(100dvh - 76px - var(--sat));min-height:480px;background:var(--sea);overflow:hidden}
 #map{display:block;width:100%;height:100%;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .land{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
@@ -281,8 +281,10 @@ footer h2{font-size:24px}
 #mbar button svg{width:19px;height:19px}
 /* bez hornej lišty: iPadOS ju v appke z plochy rozmazáva, preto je názov a tlačidlá v paneli */
 header{display:none}
-aside{padding-top:calc(10px + var(--sat))}
-#mbar,#zoom{top:calc(12px + var(--sat))}
+/* keď appka kreslí pod stavový riadok (sat>0), iPadOS rozmaže pás asi 4× vyšší než stavový riadok – ovládanie dáme pod neho */
+:root{--blur:calc(var(--sat) * 3.8)}
+aside{padding-top:calc(10px + var(--blur))}
+#mbar,#zoom{top:calc(12px + var(--blur))}
 #brand{display:flex;align-items:center;gap:8px}
 #brand h1{flex:1;font-size:19px;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
 #brand h1 svg{color:var(--hl);flex:none}
