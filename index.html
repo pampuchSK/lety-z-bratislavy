@@ -102,7 +102,7 @@ body.max #mbar,body.max #zoom{top:calc(12px + var(--sat))}
 <div id="box">
   <svg id="map" role="img" aria-label="Mapa liniek"></svg>
   <div id="load">Načítavam mapu…</div>
-  <div id="mbar"><button id="ptg" aria-label="Maximalizovať mapu" aria-pressed="false"></button><button id="rbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17C14 16 10 8 16.5 7"/></svg><span>Hľadať spojenie</span></button></div>
+  <div id="mbar"><button id="ptg" aria-label="Maximalizovať mapu" aria-pressed="false"></button><button id="rbtn" title="Hľadať spojenie" aria-label="Hľadať spojenie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17C14 16 10 8 16.5 7"/></svg><span>Hľadať spojenie</span></button></div>
   <div id="zoom"><button id="zi" aria-label="Priblížiť">+</button><button id="zo" aria-label="Oddialiť">−</button><button id="zr" aria-label="Celý výrez" style="font-size:15px">⤢</button></div>
   <div id="lg" hidden><span><i style="background:var(--ry)"></i>Ryanair</span><span><i style="background:var(--wz)"></i>Wizz Air</span><span><i style="background:var(--ej)"></i>easyJet</span><span><i style="background:var(--ot)"></i>iné nízkonákladové</span><span><i style="background:var(--mx)"></i>viac dopravcov</span></div>
 </div>
@@ -273,8 +273,13 @@ footer h2{font-size:24px}
 :root{--on:light-dark(#ffffff,#08131a)}
 .chip,.tg button[data-c][aria-pressed=true]{color:var(--on)!important}
 #tabs button[aria-selected=true]{background:light-dark(#ffffff,#2b4b59)}
-#rbtn{background:var(--hl);color:#13242e;border:0}
 #go{background:light-dark(#13242e,#f1c933);color:light-dark(#fff,#13242e)}
+/* nenápadné ikonové tlačidlá vľavo hore */
+#mbar{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--pan);box-shadow:0 2px 10px #0000002e}
+#mbar button{width:44px;height:44px;padding:0;border:0;border-radius:0;background:var(--pan);color:var(--ink);box-shadow:none;display:grid;place-items:center}
+#mbar button+button{border-left:1px solid var(--line)}
+#mbar button span{display:none}
+#mbar button svg{width:19px;height:19px}
 @media(max-width:1000px){#stats{display:none}}
 @media(max-width:900px){
   main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,56fr) minmax(0,44fr)}
@@ -362,7 +367,7 @@ function arc(p0,p1,sg){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],k=.13*sg;return `M${p
 // maximalizovanie mapy (skryje panel, hlavičku aj pätičku)
 const ptg=document.getElementById('ptg');
 const icoMax='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',icoMin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-function setMax(on){document.body.classList.toggle('max',on);ptg.setAttribute('aria-pressed',on);ptg.setAttribute('aria-label',on?'Zobraziť panel':'Maximalizovať mapu');ptg.innerHTML=on?icoMin+'<span>Zobraziť panel</span>':icoMax+'<span>Maximalizovať mapu</span>';LS.set('max',on);if(on)window.scrollTo(0,0)}
+function setMax(on){document.body.classList.toggle('max',on);ptg.setAttribute('aria-pressed',on);ptg.setAttribute('aria-label',on?'Zobraziť panel':'Maximalizovať mapu');ptg.title=on?'Zobraziť panel':'Maximalizovať mapu';ptg.innerHTML=on?icoMin+'<span>Zobraziť panel</span>':icoMax+'<span>Maximalizovať mapu</span>';LS.set('max',on);if(on)window.scrollTo(0,0)}
 ptg.onclick=()=>setMax(!document.body.classList.contains('max'));
 setMax(LS.get('max',false));
 
