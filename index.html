@@ -55,8 +55,10 @@ header h1{font-size:clamp(26px,3.4vw,40px)}
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 390px;max-width:1600px;margin:auto;background:var(--pan)}
-main.nopanel{grid-template-columns:minmax(0,1fr);max-width:none}
-main.nopanel aside{display:none}
+body.max header,body.max aside,body.max footer{display:none}
+body.max main{grid-template-columns:minmax(0,1fr);max-width:none}
+body.max #box{height:100dvh;min-height:0}
+body.max #ptg,body.max #zoom{top:calc(12px + var(--sat))}
 #box{position:relative;height:calc(100dvh - 76px - var(--sat));min-height:480px;background:var(--sea);overflow:hidden}
 #map{display:block;width:100%;height:100%;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .land{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
@@ -91,13 +93,13 @@ main.nopanel aside{display:none}
 #lg[hidden]{display:none}
 #lg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#box{height:62dvh;min-height:380px}#lg{display:none}}
-main.nopanel #box{height:calc(100dvh - 76px - var(--sat))}
+
 </style>
 <main id="main">
 <div id="box">
   <svg id="map" role="img" aria-label="Mapa liniek"></svg>
   <div id="load">Načítavam mapu…</div>
-  <button id="ptg" aria-label="Skryť panel" aria-pressed="false"></button>
+  <button id="ptg" aria-label="Maximalizovať mapu" aria-pressed="false"></button>
   <div id="zoom"><button id="zi" aria-label="Priblížiť">+</button><button id="zo" aria-label="Oddialiť">−</button><button id="zr" aria-label="Celý výrez" style="font-size:15px">⤢</button></div>
   <div id="lg" hidden><span><i style="background:var(--ry)"></i>Ryanair</span><span><i style="background:var(--wz)"></i>Wizz Air</span><span><i style="background:var(--ej)"></i>easyJet</span><span><i style="background:var(--ot)"></i>iné nízkonákladové</span><span><i style="background:var(--mx)"></i>viac dopravcov</span></div>
 </div>
@@ -269,7 +271,7 @@ const isNew=(code,fs)=>fs.some(f=>{const v=seen[code+'>'+f];return v&&v!=='0'&&d
 const vf=d=>d.f.filter(f=>famOf(f.fam,f.oth,st.b).length);
 const qok=d=>!st.q||d.key.includes(norm(st.q));
 
-const box=document.getElementById('box'),svg=d3.select('#map'),mainEl=document.getElementById('main');
+const box=document.getElementById('box'),svg=d3.select('#map');
 const gz=svg.append('g'),gLand=gz.append('g'),gRing=gz.append('g'),gRt=gz.append('g'),gO=gz.append('g'),gR=gz.append('g');
 const gOv=svg.append('g'),gOm=gOv.append('g'),gMk=gOv.append('g'),gRp=gOv.append('g'),gLb=gOv.append('g'),gHome=gOv.append('g').attr('class','home');
 let proj,path,land=null,t=d3.zoomIdentity,w=0,h=0;
@@ -281,13 +283,12 @@ document.getElementById('zo').onclick=()=>svg.transition().duration(300).call(zo
 document.getElementById('zr').onclick=()=>st.mode==='route'&&st.res.length?fitPts(itinPts(st.res[st.rsel])):st.sel?fit():svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity);
 function arc(p0,p1,sg){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],k=.13*sg;return `M${p0[0]},${p0[1]}Q${(p0[0]+p1[0])/2-dy*k},${(p0[1]+p1[1])/2+dx*k} ${p1[0]},${p1[1]}`}
 
-// skrytie panela
+// maximalizovanie mapy (skryje panel, hlavičku aj pätičku)
 const ptg=document.getElementById('ptg');
-const icoL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',icoR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-function setPanel(hide){mainEl.classList.toggle('nopanel',hide);ptg.setAttribute('aria-pressed',hide);ptg.setAttribute('aria-label',hide?'Zobraziť panel':'Skryť panel');ptg.innerHTML=hide?icoL+'<span>Panel</span>':icoR+'<span>Skryť panel</span>';LS.set('nopanel',hide)}
-ptg.onclick=()=>setPanel(!mainEl.classList.contains('nopanel'));
-setPanel(LS.get('nopanel',false));
-// v ľavom rohu je tlačidlo, preto ho dáme vpravo hore vedľa zoomu, ak je panel skrytý? ponecháme vľavo.
+const icoMax='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',icoMin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function setMax(on){document.body.classList.toggle('max',on);ptg.setAttribute('aria-pressed',on);ptg.setAttribute('aria-label',on?'Zobraziť panel':'Maximalizovať mapu');ptg.innerHTML=on?icoMin+'<span>Zobraziť panel</span>':icoMax+'<span>Maximalizovať mapu</span>';LS.set('max',on);if(on)window.scrollTo(0,0)}
+ptg.onclick=()=>setMax(!document.body.classList.contains('max'));
+setMax(LS.get('max',false));
 
 function build(){
   if(!DATA)return;
