@@ -10,3 +10,5 @@ Webová appka (PWA) s mapou priamych liniek Ryanair a Wizz Air z Bratislavy. Po 
 Otvor adresu stránky v Safari, ťukni na Zdieľať a potom na „Pridať na plochu“.
 
 Mapové podklady: Natural Earth / world-atlas. Knižnica: d3.js.
+
+Verzia: 15
