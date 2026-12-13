@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#13242e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lety z BTS">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -235,6 +235,7 @@ footer p{margin:0 0 6px;opacity:.85}
 /* ---- rozloženie ako appka: všetko na jednu obrazovku, bez posúvania stránky ---- */
 :root{--sea:light-dark(#bfe3ee,#0a1820);--land:light-dark(#fbfbf2,#1c313c);--edge:light-dark(#9fc6d3,#30505e);--pan:light-dark(#ffffff,#0f1e26);--line:light-dark(#d5e3e8,#22404c);--soft:light-dark(#eef7fa,#163038);--halo:light-dark(#fbfbf2,#0a1820);--hd:light-dark(#13242e,#08131a)}
 html,body{height:100%}
+html{background:var(--hd)}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;overscroll-behavior:none}
 header{flex:none;padding:calc(6px + var(--sat)) calc(14px + var(--sar)) 6px calc(14px + var(--sal));border-bottom:1px solid #ffffff14}
 header .in{max-width:none;flex-wrap:nowrap;gap:12px 22px;min-height:44px}
