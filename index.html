@@ -224,7 +224,7 @@ footer .in{max-width:1600px;margin:auto;display:grid;grid-template-columns:repea
 footer p{margin:0 0 6px;opacity:.85}
 </style>
 <footer><div class="in">
-  <div><p><b>Ako to funguje.</b> Appka si raz za týždeň (pri otvorení, ak je pripojená na internet) stiahne aktuálnu sieť nízkonákladových liniek a uloží si ju, takže funguje aj offline. Tlačidlom Aktualizovať to spravíš hneď. Linky z Bratislavy, ktoré pribudli za posledných 60 dní, majú značku <span class="new">NOVÉ</span>.</p>
+  <div><p><b>Ako to funguje.</b> Appka si raz za týždeň (pri otvorení, ak je pripojená na internet) stiahne aktuálnu sieť všetkých nízkonákladových liniek, nielen tých z Bratislavy, a uloží si ju, takže funguje aj offline. Tlačidlom Aktualizovať to spravíš hneď. Linky z Bratislavy, ktoré pribudli za posledných 60 dní, majú značku <span class="new">NOVÉ</span>.</p>
   <p><b>Pozor:</b> zoznam obsahuje aj sezónne linky a zmeny sa do neho dostávajú s oneskorením. Pred kúpou si linku a časy overte u dopravcu.</p></div>
   <div><p><b>Zdroj dát:</b> <a href="https://github.com/Jonty/airline-route-data">airline-route-data</a> (týždenne aktualizované dáta z flightsfrom.com). Mapové podklady: Natural Earth / world-atlas.</p>
   <p>Mapa je centrovaná na Bratislavu a vzdialenosti od nej sú skutočné – prerušované kruhy sú po 1 000 km. Časy letu sú orientačné.</p></div>
@@ -626,23 +626,26 @@ let tt;function say(m){toast.textContent=m;toast.hidden=false;clearTimeout(tt);t
 function status(){
   if(!DATA)return;
   const lc=LS.get('lastCheck',0);
-  stx.textContent=`Dáta z ${fdate(DATA.at)}`+(lc?` · skontrolované ${new Date(lc).toLocaleDateString('sk-SK')}`:'');
+  const nE=d3.sum(Object.values(DATA.e),l=>l.length),nA=Object.keys(DATA.e).length;
+  stx.textContent=`Dáta z ${fdate(DATA.at)} · ${nA.toLocaleString('sk-SK')} letísk, ${nE.toLocaleString('sk-SK')} liniek`+(lc?` · skontrolované ${new Date(lc).toLocaleDateString('sk-SK')}`:'');
 }
 function showChanges(){
   const c=LS.get('changes',null),el=document.getElementById('chg');
-  if(!c||daysAgo(c.date)>NEWDAYS||(!c.added.length&&!c.removed.length)){el.hidden=true;return}
+  if(!c||daysAgo(c.date)>NEWDAYS||(!c.added.length&&!c.removed.length&&!(c.net&&(c.net[0]||c.net[1])))){el.hidden=true;return}
   const nm=x=>{const [to,f]=x.split('>');return esc((DATA.ap[to]?apName(to):to)+' ('+FN[f]+')')};
   el.hidden=false;
-  el.innerHTML=`<b>Zmeny pri aktualizácii ${fdate(c.date)}:</b>`+(c.added.length?`<br>Pribudli: ${c.added.map(nm).join(', ')}`:'')+(c.removed.length?`<br>Ubudli: ${c.removed.map(nm).join(', ')}`:'');
+  el.innerHTML=`<b>Zmeny pri aktualizácii ${fdate(c.date)}</b>`+(c.net?` – v celej sieti pribudlo ${c.net[0]} a ubudlo ${c.net[1]} liniek. Z Bratislavy:`:':')+(c.added.length?`<br>Pribudli: ${c.added.map(nm).join(', ')}`:'')+(c.removed.length?`<br>Ubudli: ${c.removed.map(nm).join(', ')}`:'')+(!c.added.length&&!c.removed.length?' bez zmeny.':'');
 }
 function apply(data,fresh){
-  const oldKeys=DATA?new Set(routeKeys(DATA.bts)):null;
+  const netKeys=d=>new Set(Object.entries(d.e).flatMap(([a,l])=>l.map(r=>a+'>'+r[0])));
+  const oldKeys=DATA?new Set(routeKeys(DATA.bts)):null,oldNet=DATA&&fresh?netKeys(DATA):null;
   DATA=resolve(data);
   const nk=routeKeys(DATA.e[DATA.home]||[]);
-  if(fresh&&oldKeys){const ns=new Set(nk);
+  if(fresh&&oldKeys){const ns=new Set(nk),nn=netKeys(DATA);
     const added=nk.filter(k=>!oldKeys.has(k)),removed=[...oldKeys].filter(k=>!ns.has(k));
-    if(added.length||removed.length)LS.set('changes',{date:today(),added,removed});
-    say(added.length||removed.length?`Dáta aktualizované: ${added.length} nových, ${removed.length} zrušených liniek z Bratislavy.`:'Dáta aktualizované, linky z Bratislavy bez zmeny.');}
+    let na=0,nr=0;nn.forEach(k=>{if(!oldNet.has(k))na++});oldNet.forEach(k=>{if(!nn.has(k))nr++});
+    if(added.length||removed.length||na||nr)LS.set('changes',{date:today(),added,removed,net:[na,nr]});
+    say(`Aktualizovaná celá sieť: ${nn.size.toLocaleString('sk-SK')} liniek (pribudlo ${na}, ubudlo ${nr}). Z Bratislavy: `+(added.length||removed.length?`${added.length} nových, ${removed.length} zrušených.`:'bez zmeny.'));}
   prepare();markSeen();
   if(st.from&&!DATA.ap[st.from]){st.from=null;st.trail=[]}
   st.trail=st.trail.filter(c=>DATA.ap[c]);
