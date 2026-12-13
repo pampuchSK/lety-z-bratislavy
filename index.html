@@ -58,7 +58,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 390px;max-width:1600px;mar
 body.max header,body.max aside,body.max footer{display:none}
 body.max main{grid-template-columns:minmax(0,1fr);max-width:none}
 body.max #box{height:100dvh;min-height:0}
-body.max #ptg,body.max #zoom{top:calc(12px + var(--sat))}
+body.max #mbar,body.max #zoom{top:calc(12px + var(--sat))}
 #box{position:relative;height:calc(100dvh - 76px - var(--sat));min-height:480px;background:var(--sea);overflow:hidden}
 #map{display:block;width:100%;height:100%;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .land{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
@@ -86,7 +86,10 @@ body.max #ptg,body.max #zoom{top:calc(12px + var(--sat))}
 .home rect{fill:var(--hd);stroke:var(--hl);stroke-width:2}
 #zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
 #zoom button,#ptg{width:44px;height:44px;border:1px solid var(--line);background:var(--pan);border-radius:8px;font-size:22px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
-#ptg{position:absolute;left:12px;top:12px;width:auto;padding:0 12px;font-size:15px;font-weight:600;gap:6px;grid-auto-flow:column}
+#mbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 80px)}
+#ptg,#rbtn{position:static;width:auto;padding:0 12px;font-size:15px;font-weight:600;gap:6px;grid-auto-flow:column}
+#rbtn{height:44px;border:0;border-radius:8px;background:var(--hd);color:#fff;cursor:pointer;display:grid;place-items:center}
+#rbtn svg{width:18px;height:18px}
 #ptg svg{width:18px;height:18px}
 #load{position:absolute;left:16px;top:64px;font-size:14px;color:var(--mut)}
 #lg{position:absolute;right:12px;bottom:12px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;display:grid;gap:2px}
@@ -99,7 +102,7 @@ body.max #ptg,body.max #zoom{top:calc(12px + var(--sat))}
 <div id="box">
   <svg id="map" role="img" aria-label="Mapa liniek"></svg>
   <div id="load">Načítavam mapu…</div>
-  <button id="ptg" aria-label="Maximalizovať mapu" aria-pressed="false"></button>
+  <div id="mbar"><button id="ptg" aria-label="Maximalizovať mapu" aria-pressed="false"></button><button id="rbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17C14 16 10 8 16.5 7"/></svg><span>Hľadať spojenie</span></button></div>
   <div id="zoom"><button id="zi" aria-label="Priblížiť">+</button><button id="zo" aria-label="Oddialiť">−</button><button id="zr" aria-label="Celý výrez" style="font-size:15px">⤢</button></div>
   <div id="lg" hidden><span><i style="background:var(--ry)"></i>Ryanair</span><span><i style="background:var(--wz)"></i>Wizz Air</span><span><i style="background:var(--ej)"></i>easyJet</span><span><i style="background:var(--ot)"></i>iné nízkonákladové</span><span><i style="background:var(--mx)"></i>viac dopravcov</span></div>
 </div>
@@ -155,7 +158,7 @@ ul.ls .k{text-align:right;font-size:13px;color:var(--mut)}
 .opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}
 .opts label{font-size:13px;font-weight:600;color:var(--mut)}
 .opts select{width:100%}
-#go{min-height:48px;border:0;border-radius:8px;background:var(--hd);color:#fff;font-weight:800;font-size:17px;cursor:pointer;margin:2px 0 12px}
+#go{width:100%;min-height:52px;border:0;border-radius:8px;background:var(--hd);color:#fff;font-weight:800;font-size:17px;cursor:pointer;margin:2px 0 12px}
 :root[data-theme=dark] #go,#go{outline-color:var(--hl)}
 #rsum{font-size:14px;color:var(--mut);margin:0 0 8px}
 .it{border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;cursor:pointer}
@@ -166,6 +169,9 @@ ul.ls .k{text-align:right;font-size:13px;color:var(--mut)}
 .leg small{color:var(--mut);font-size:13px;grid-column:1/-1}
 .leg a{font-size:13px}
 .lay{font-size:13px;color:var(--mut);padding:2px 0 0 10px;border-left:3px dotted var(--line);margin:4px 0 0 4px}
+.meta{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pr{font-weight:800;color:var(--ink);background:var(--soft);border-radius:4px;padding:0 6px;letter-spacing:.5px}
+.pr i{font-style:normal;opacity:.25}
 .warn{background:light-dark(#fff6d6,#2e2a14);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:6px}
 </style>
 <aside>
@@ -192,15 +198,16 @@ ul.ls .k{text-align:right;font-size:13px;color:var(--mut)}
  <div id="pv3" hidden>
   <div class="fld"><label for="ra">Odkiaľ</label><input id="ra" type="text" autocomplete="off" placeholder="Mesto alebo kód letiska" value="Bratislava"><ul class="sug" id="sa" hidden></ul></div>
   <div class="fld"><label for="rb">Kam</label><button class="swap" id="swap" aria-label="Vymeniť odkiaľ a kam">⇅</button><input id="rb" type="text" autocomplete="off" placeholder="Napr. Lisabon, Tenerife, OPO…"><ul class="sug" id="sb" hidden></ul></div>
+  <div class="grp"><h3>Uprednostniť</h3><div class="tg" id="pref"><button data-p="time" aria-pressed="false">Najrýchlejšie</button><button data-p="mix" aria-pressed="true">Vyvážene</button><button data-p="cost" aria-pressed="false">Najlacnejšie</button></div></div>
   <div class="opts">
    <div><label for="rad">Letiská v okolí</label><select id="rad"><option value="0">Len zvolené mesto</option><option value="100" selected>Do 100 km</option><option value="200">Do 200 km</option></select></div>
    <div><label for="stops">Prestupy</label><select id="stops"><option value="1">Najviac 1</option><option value="2" selected>Najviac 2</option></select></div>
   </div>
   <div class="grp"><h3>Dopravcovia</h3><div class="tg" id="rcar"><button data-c="R" aria-pressed="true">Ryanair</button><button data-c="W" aria-pressed="true">Wizz</button><button data-c="E" aria-pressed="true">easyJet</button><button data-c="O" aria-pressed="true">Iné</button></div></div>
-  <button id="go">Nájsť spojenie</button>
+  <button id="go"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="vertical-align:-4px;margin-right:6px"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>Nájsť spojenie</button>
   <p id="rsum"></p>
   <div id="rres"></div>
-  <p class="note">Appka pozná siete liniek, nie letové poriadky ani ceny. Spojenia preto zoraďuje podľa celkového času letu, počtu prestupov a zachádzky. Na každý prestup počíta s rezervou 3 hodiny. Konkrétne časy a ceny si over cez odkazy. Pri nízkonákladových letoch ide takmer vždy o samostatné letenky: ak prvý let mešká, na druhý nemáš nárok. Pri prestupe si nechaj aspoň 3 hodiny, s batožinou viac, alebo prenocuj.</p>
+  <p class="note">Appka pozná siete liniek, nie letové poriadky ani ceny. Pri voľbe Najrýchlejšie rozhoduje celkový čas: lety, 3 hodiny na každý prestup, cesta na letisko v okolí a zachádzka. Pri voľbe Najlacnejšie rozhoduje odhad ceny, teda lacnejší dopravcovia (Ryanair, Wizz), linky s konkurenciou viacerých dopravcov, kratšie lety a menej letov. Toleruje aj väčšiu zachádzku a dlhšiu cestu. Vyvážene berie do úvahy oboje. Značky € až €€€ porovnávajú tento odhad medzi nájdenými možnosťami: € je najlacnejšia skupina. Nejde o skutočnú cenu. Konkrétne časy a ceny si over cez odkazy. Pri nízkonákladových letoch ide takmer vždy o samostatné letenky: ak prvý let mešká, na druhý nemáš nárok. Pri prestupe si nechaj aspoň 3 hodiny, s batožinou viac, alebo prenocuj.</p>
  </div>
 </aside>
 </main>
@@ -224,7 +231,7 @@ const WEEK=7*864e5,RETRY=12*36e5,NEWDAYS=60,LAYOVER=180;
 const SK={AGA:'Agadir',AHO:'Alghero',ALC:'Alicante',ATH:'Atény',GYD:'Baku',BCN:'Barcelona',BRI:'Bari',BSL:'Bazilej',BER:'Berlín',CRL:'Brusel',BRU:'Brusel',BOJ:'Burgas',DLM:'Dalaman',DTM:'Dortmund',DUB:'Dublin',EDI:'Edinburgh',EIN:'Eindhoven',GDN:'Gdansk',HRG:'Hurghada',CHQ:'Chania (Kréta)',EVN:'Jerevan',RMO:'Kišiňov',CFU:'Korfu',KSC:'Košice',KUT:'Kutaisi',SUF:'Lamezia Terme',ACE:'Lanzarote',LCA:'Larnaka',LBA:'Leeds/Bradford',STN:'Londýn',LTN:'Londýn',LGW:'Londýn',LHR:'Londýn',SEN:'Londýn',AGP:'Málaga',MLA:'Malta',MAN:'Manchester',MXP:'Miláno',BGY:'Miláno',LIN:'Miláno',NAP:'Neapol',NCE:'Nice',OHD:'Ochrid',OSL:'Oslo',TRF:'Oslo',PFO:'Pafos',PMO:'Palermo',PMI:'Palma de Mallorca',PSA:'Pisa',TGD:'Podgorica',PRN:'Priština',CIA:'Rím',FCO:'Rím',SJJ:'Sarajevo',JSI:'Skiathos',SKP:'Skopje',SKG:'Solún',TLV:'Tel Aviv',TIA:'Tirana',TPS:'Trapani',TRN:'Turín',TZL:'Tuzla',VAR:'Varna',WMI:'Varšava',WAW:'Varšava',ZAD:'Zadar',AYT:'Antalya',SAW:'Istanbul',IST:'Istanbul',JMK:'Mykonos',PDV:'Plovdiv',VIE:'Viedeň',PRG:'Praha',BUD:'Budapešť',HER:'Heraklion',RHO:'Rodos',ZTH:'Zakynthos',LIS:'Lisabon',OPO:'Porto',MAD:'Madrid',VLC:'Valencia',BVA:'Paríž',ORY:'Paríž',CDG:'Paríž',CPH:'Kodaň',ARN:'Štokholm',NYO:'Štokholm',HEL:'Helsinki',RIX:'Riga',VNO:'Vilnius',TLL:'Tallinn',KRK:'Krakov',KTW:'Katovice',WRO:'Vroclav',BEG:'Belehrad',SOF:'Sofia',OTP:'Bukurešť',VCE:'Benátky',TSF:'Benátky',BLQ:'Bologna',FLR:'Florencia',CAG:'Cagliari',CTA:'Catania',AMS:'Amsterdam',KEF:'Reykjavík',GVA:'Ženeva',ZRH:'Zürich',MUC:'Mníchov',FMM:'Memmingen',HHN:'Frankfurt-Hahn',CGN:'Kolín',DUS:'Düsseldorf',HAM:'Hamburg',RAK:'Marakéš',FEZ:'Fès',RBA:'Rabat',TFS:'Tenerife',TFN:'Tenerife',LPA:'Gran Canaria',FUE:'Fuerteventura',DXB:'Dubaj',AUH:'Abú Zabí',SHJ:'Šardžá',GRZ:'Graz',LNZ:'Linz',SZG:'Salzburg',KLU:'Klagenfurt',DEB:'Debrecín',BRQ:'Brno',OSR:'Ostrava',PED:'Pardubice',SPU:'Split',DBV:'Dubrovník',PUY:'Pula',RJK:'Rijeka',ZAG:'Záhreb',LJU:'Ľubľana',TSR:'Temešvár',CLJ:'Kluž',IAS:'Jasy',CMN:'Casablanca',TNG:'Tanger',FAO:'Faro',FNC:'Madeira',PDL:'Azory',SVQ:'Sevilla',IBZ:'Ibiza',MAH:'Menorca',NCL:'Newcastle',BHX:'Birmingham',BRS:'Bristol',GLA:'Glasgow',PIK:'Glasgow',SNN:'Shannon',ORK:'Cork',KIR:'Kerry',NOC:'Knock',BOD:'Bordeaux',MRS:'Marseille',LYS:'Lyon',TLS:'Toulouse',NTE:'Nantes',BGO:'Bergen',GOT:'Göteborg',BLL:'Billund',AAR:'Aarhus',POZ:'Poznaň',RZE:'Rzeszów',LUZ:'Lublin',GDN2:''};
 const FN={R:'Ryanair',W:'Wizz',E:'easyJet',O:'Iné'};
 const LS={get(k,d){try{const v=localStorage.getItem('lety.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lety.'+k,JSON.stringify(v));return true}catch(e){return false}}};
-const st={mode:'dest',b:{W:true,R:true,O:false},q:'',sort:'name',sel:null,hot:null,from:null,oc:{R:true,W:true,E:true,O:true},oq:'',osort:'name',ohot:null,rc:{R:true,W:true,E:true,O:true},ra:null,rb:null,res:[],rsel:0};
+const st={mode:'dest',b:{W:true,R:true,O:false},q:'',sort:'name',sel:null,hot:null,from:null,oc:{R:true,W:true,E:true,O:true},oq:'',osort:'name',ohot:null,rc:{R:true,W:true,E:true,O:true},ra:null,rb:null,res:[],rsel:0,pref:'mix'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let rn=null;try{rn=new Intl.DisplayNames(['sk'],{type:'region'})}catch(e){}
@@ -242,6 +249,13 @@ const apLL=c=>{const a=DATA.ap[c];return[a[3],a[2]]};
 const kmBetween=(a,b)=>Math.round(d3.geoDistance(apLL(a),apLL(b))*6371);
 const legMin=(r,a)=>r[4]||Math.round((r[3]||kmBetween(a,r[0]))/780*60+25);
 
+const CF={R:.8,W:.8,E:1.05,Pegasus:.9,AJet:.9,FlyArystan:.9,Vueling:1,Volotea:1,'Air Arabia':1,flynas:1,flyadeal:1,FLYONE:1,Transavia:1.1,Norwegian:1.1,'Iberia Express':1.1,'Air Cairo':1.1,Eurowings:1.15,PLAY:1.2,Jet2:1.3,Level:1.3,flydubai:1.4};
+function legCost(r,a){ // hrubý odhad ceny jedného letu v € bez batožiny
+  const fs=[...r[1]].filter(f=>st.rc[f]),os=st.rc.O?r[2]:[];
+  const f=Math.min(...fs.map(x=>CF[x]),...os.map(x=>CF[x]||1.1),1.3);
+  const n=r[1].length+r[2].length,comp=n>=3?.75:n===2?.87:1;
+  return(15+.045*(r[3]||kmBetween(a,r[0])))*f*comp}
+const priceTag=(c,m)=>{const k=c<=m*1.12?1:c<=m*1.4?2:3;return'€'.repeat(k)+'<i>'+'€'.repeat(3-k)+'</i>'};
 function resolve(d){ // indexy "iných" dopravcov -> mená
   if(d._r)return d;Object.values(d.e).forEach(l=>l.forEach(r=>{r[2]=r[2].map(i=>d.oth[i])}));d._r=1;return d}
 function prepare(){
@@ -368,7 +382,7 @@ function overlay(){
   gRp.selectAll('circle').attr('cx',o=>T(o.p)[0]).attr('cy',o=>T(o.p)[1]);
   gHome.selectAll('*').remove();
   gHome.append('rect').attr('x',bp[0]-7).attr('y',bp[1]-7).attr('width',14).attr('height',14).attr('rx',3);
-  const placed=[[bp[0]-9,bp[1]-9,bp[0]+9,bp[1]+9],[0,0,ptg.offsetWidth+16,60]];
+  const placed=[[bp[0]-9,bp[1]-9,bp[0]+9,bp[1]+9],[0,0,document.getElementById('mbar').offsetWidth+16,document.getElementById('mbar').offsetHeight+16]];
   const hit=r=>r[0]<0||r[1]<0||r[2]>w||r[3]>h||placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
   const items=[{k:'BTS',n:'Bratislava',p:bp,pri:rm?1:2e6,cls:rm?'sm':'on'}];
   if(rm){
@@ -488,6 +502,9 @@ const ra=document.getElementById('ra'),rb=document.getElementById('rb');
 const sA=suggest(ra,document.getElementById('sa'),g=>st.ra=g),sB=suggest(rb,document.getElementById('sb'),g=>st.rb=g);
 document.getElementById('swap').onclick=()=>{[st.ra,st.rb]=[st.rb,st.ra];ra.value=st.ra?st.ra.label:'';rb.value=st.rb?st.rb.label:'';if(st.ra&&st.rb)search()};
 document.getElementById('go').onclick=()=>search();
+document.querySelectorAll('#pref button').forEach(b=>b.onclick=()=>{st.pref=b.dataset.p;LS.set('pref',st.pref);document.querySelectorAll('#pref button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(st.res.length)search()});
+st.pref=LS.get('pref','mix');document.querySelectorAll('#pref button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===st.pref));
+document.getElementById('rbtn').onclick=()=>{if(document.body.classList.contains('max'))setMax(false);setMode('route');setTimeout(()=>{const el=st.rb?document.getElementById('go'):rb;el.focus();el.scrollIntoView({block:'nearest'})},50)};
 document.getElementById('rad').onchange=()=>{if(st.res.length)search()};
 document.getElementById('stops').onchange=()=>{if(st.res.length)search()};
 
@@ -509,11 +526,13 @@ function search(){
   const adj=c=>(DATA.e[c]||[]).filter(ok);
   const direct=Math.max(1,d3.geoDistance(st.ra.ll,st.rb.ll)*6371);
   const res=[];
+  const W={time:.5,mix:3,cost:12}[st.pref],maxDet=st.pref==='cost'?2.4:1.9;
   const mk=(legs)=>{ // legs: [[from,route]]
     const fly=d3.sum(legs,([a,r])=>legMin(r,a)),km=d3.sum(legs,([a,r])=>r[3]||kmBetween(a,r[0]));
-    const g0=S.get(legs[0][0]),g1=T.get(legs[legs.length-1][1][0]);
-    const score=fly+LAYOVER*(legs.length-1)+(g0?30+g0:0)+(g1?30+g1:0)+Math.max(0,km/direct-1.15)*240;
-    return{legs,fly,km,g0,g1,score,total:fly+LAYOVER*(legs.length-1)}};
+    const g0=S.get(legs[0][0]),g1=T.get(legs[legs.length-1][1][0]),n=legs.length-1;
+    const time=fly+LAYOVER*n+(g0?30+g0:0)+(g1?30+g1:0)+Math.max(0,km/direct-1.15)*240;
+    const cost=d3.sum(legs,([a,r])=>legCost(r,a))+10*n+(g0?8+.08*g0:0)+(g1?8+.08*g1:0);
+    return{legs,fly,km,g0,g1,cost,score:time+cost*W,total:fly+LAYOVER*n}};
   // priamo
   S.forEach((g,a)=>adj(a).forEach(r=>{if(T.has(r[0]))res.push(mk([[a,r]]))}));
   // 1 prestup
@@ -525,15 +544,14 @@ function search(){
   }));
   // filtrovanie: rozumná zachádzka, unikátnosť, najlepšie
   const seenK=new Set(),best=[];
-  res.filter(o=>o.legs.length===1||o.km/direct<=1.9).sort((a,b)=>a.score-b.score).forEach(o=>{
+  res.filter(o=>o.legs.length===1||o.km/direct<=maxDet).sort((a,b)=>a.score-b.score).forEach(o=>{
     const key=o.legs.map(([a,r])=>a+'-'+r[0]).join('|');if(seenK.has(key))return;seenK.add(key);best.push(o)});
   const n1=best.filter(o=>o.legs.length===1).slice(0,4),n2=best.filter(o=>o.legs.length===2).slice(0,8);
   const bestScore=best.length?best[0].score:0;
   const n3=best.filter(o=>o.legs.length===3&&(n2.length<3||o.score<bestScore*1.35)).slice(0,5);
-  st.res=[...n1,...n2,...n3].sort((a,b)=>a.legs.length-b.legs.length||a.score-b.score);
+  st.res=[...n1,...n2,...n3].sort((a,b)=>a.score-b.score);
   st.rsel=0;
-  if(st.res.length){const top=st.res.reduce((m,o)=>o.score<m.score?o:m,st.res[0]);st.rsel=st.res.indexOf(top)}
-  sum.textContent=st.res.length?`${st.ra.n} → ${st.rb.n}: ${st.res.length} možností. Najlepšie hodnotené je zvýraznené.`:`Nenašiel som spojenie s najviac ${maxS} prestupmi. Skús pridať letiská v okolí, ďalších dopravcov alebo viac prestupov.`;
+  sum.textContent=st.res.length?`${st.ra.n} → ${st.rb.n}: ${st.res.length} možností, zoradené ${{time:'od najrýchlejšej',mix:'od najvýhodnejšej (čas aj odhad ceny)',cost:'od najlacnejšej podľa odhadu'}[st.pref]}.`:`Nenašiel som spojenie s najviac ${maxS} prestupmi. Skús pridať letiská v okolí, ďalších dopravcov alebo viac prestupov.`;
   renderRes();update();
   if(st.res.length)fitPts(itinPts(st.res[st.rsel]));
   if(matchMedia('(max-width:900px)').matches&&st.res.length)box.scrollIntoView({behavior:'smooth',block:'start'});
@@ -543,6 +561,7 @@ function legHtml(a,r){
   return`<div class="leg"><div><b>${esc(apName(a))} → ${esc(apName(b))}</b></div><div class="ch">${chips(r[1],r[2],st.rc)}</div><small>${esc(DATA.ap[a][4])} (${a}) → ${esc(DATA.ap[b][4])} (${b}) · let cca ${hm(legMin(r,a))} · <a href="${gf(a,b)}" target="_blank" rel="noopener">časy a ceny ↗</a></small></div>`}
 function renderRes(){
   const out=document.getElementById('rres');
+  const minC=st.res.length?Math.min(...st.res.map(o=>o.cost)):0;
   out.innerHTML=st.res.map((o,i)=>{
     const n=o.legs.length-1,via=o.legs.slice(1).map(([a])=>apName(a)).join(' a ');
     const title=n===0?'Priamy let':n===1?`1 prestup – ${via}`:`2 prestupy – ${via}`;
@@ -550,7 +569,7 @@ function renderRes(){
     if(o.g0)body+=`<div class="lay">Po zemi: ${esc(st.ra.n)} → letisko ${esc(apName(o.legs[0][0]))} (${o.legs[0][0]}), cca ${o.g0} km</div>`;
     o.legs.forEach(([a,r],j)=>{if(j>0)body+=`<div class="lay">Prestup: ${esc(apName(a))} – nechaj si aspoň 3 h${o.legs[j-1][1][0]!==a?' (zmena letiska!)':''}</div>`;body+=legHtml(a,r)});
     if(o.g1)body+=`<div class="lay">Po zemi: letisko ${esc(apName(o.legs[o.legs.length-1][1][0]))} → ${esc(st.rb.n)}, cca ${o.g1} km</div>`;
-    return`<div class="it${i===st.rsel?' on':''}" data-i="${i}" tabindex="0"><h4>${esc(title)}<span>${n?'cca '+hm(o.total)+' vrátane prestupov':'cca '+hm(o.total)}</span></h4><div style="font-size:13px;color:var(--mut)">let spolu ${hm(o.fly)} · ${Math.round(o.km).toLocaleString('sk-SK')} km</div>${body}</div>`}).join('')+(st.res.length?`<p class="note"><a href="${gf(st.ra.codes[0],st.rb.codes[0])}" target="_blank" rel="noopener">Porovnať v Google Flights aj s klasickými aerolinkami ↗</a></p>`:'');
+    return`<div class="it${i===st.rsel?' on':''}" data-i="${i}" tabindex="0"><h4>${esc(title)}<span>${n?'cca '+hm(o.total)+' vrátane prestupov':'cca '+hm(o.total)}</span></h4><div class="meta"><span class="pr" title="Porovnanie odhadu ceny medzi nájdenými možnosťami">${priceTag(o.cost,minC)}</span>let spolu ${hm(o.fly)} · ${Math.round(o.km).toLocaleString('sk-SK')} km${i===0?' · <b>najlepšia voľba</b>':''}</div>${body}</div>`}).join('')+(st.res.length?`<p class="note"><a href="${gf(st.ra.codes[0],st.rb.codes[0])}" target="_blank" rel="noopener">Porovnať v Google Flights aj s klasickými aerolinkami ↗</a></p>`:'');
 }
 document.getElementById('rres').addEventListener('click',e=>{if(e.target.closest('a'))return;const it=e.target.closest('.it');if(!it)return;st.rsel=+it.dataset.i;document.querySelectorAll('.it').forEach(x=>x.classList.toggle('on',x===it));drawItin();overlay();fitPts(itinPts(st.res[st.rsel]))});
 let rpts=[];
